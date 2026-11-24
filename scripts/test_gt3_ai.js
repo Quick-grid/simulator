@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Car } from '../src/car.js';
-import { handleCarCollisions, integrateOfflineCars, state } from '../src/game.js';
+import { closeOfflineRace, handleCarCollisions, integrateOfflineCars, state, updateRanks } from '../src/game.js';
 import { generateTrackPath } from '../src/track.js';
 import { sampleTrackDistance } from '../src/brakingBoards.js';
 import { BOT_CONFIGS } from '../src/constants.js';
@@ -11,6 +11,169 @@ import { followingPace, RacePlanner } from '../src/ai/racePlanner.js';
 
 const racer = (id, s, d, speed, lateralSpeed = 0) => ({ id, s, d, speed, lateralSpeed, radius: 1.6 });
 const base = { length: 2000, width: 20, preferred: 0, desiredSpeed: 48, lateralBudget: 6, tick: 1, recovering: false };
+
+function finishFixture(t, gameMode = 'race') {
+  const previousState = { ...state };
+  const previousClock = Object.getOwnPropertyDescriptor(performance, 'now');
+  let now = 11000;
+  let deadline;
+  Object.defineProperty(performance, 'now', { configurable: true, value: () => now });
+  t.after(() => {
+    Object.assign(state, previousState);
+    if (previousClock) Object.defineProperty(performance, 'now', previousClock);
+    else delete performance.now;
+  });
+  generateTrackPath(16);
+  Object.assign(state, { gameMode, selectedTrack: 16, botDifficulty: 'pro', trackCondition: 'dry', totalLaps: 1,
+    racePhase: 'racing', isPaused: false, raceFinished: false, keys: {}, cars: [], particles: [], skidMarks: [],
+    floatingNotices: [], finishedCarsOrder: [], currentRacePath: [], currentLapPath: [], bestLapTime: null,
+    bestRaceTime: null, firstFinishedCar: false, onPlayerLapCompleted() {},
+    startFinishTimer() { deadline ??= now + 45000; } });
+  return {
+    tick() {
+      now += 1000 / 60;
+      integrateOfflineCars();
+      const clearance = Math.min(...state.cars.flatMap((car, i) => state.cars.slice(i + 1)
+        .map(other => Math.hypot(car.x - other.x, car.y - other.y) - car.radius - other.radius)));
+      handleCarCollisions();
+      updateRanks();
+      return clearance;
+    },
+    get deadline() { return deadline; }
+  };
+}
+
+function placeForFinish(car, distance, speed) {
+  const { trackPath, totalTrackLength } = state;
+  const s = (distance + totalTrackLength) % totalTrackLength;
+  const pose = sampleTrackDistance(trackPath, s);
+  Object.assign(car, { x: pose.x, y: pose.y, angle: pose.angle,
+    vx: Math.cos(pose.angle) * speed / 60, vy: Math.sin(pose.angle) * speed / 60,
+    pathIndex: trackPath.findLastIndex(point => point.cumulativeDistance <= s),
+    raceStartTime: 1000, lapStartTime: 1000 });
+}
+
+const official = car => [car.rank, car.totalRaceTime, car.currentLap, car.nextCheckpoint, car.progress];
+
+test('close finishers keep their official results while an active car encounters them on the straight', t => {
+  const race = finishFixture(t);
+  const first = new Car('#f00', 'first', true, 1);
+  const second = new Car('#fff', 'second', true, 0);
+  const active = new Car('#000', 'active', true, 2);
+  let sawCooldownTraffic = false;
+  active.brain.raceTrace = trace => {
+    sawCooldownTraffic ||= trace.opponents.some(other => other.id === second.participantId && other.gap > 0 && other.gap < 35);
+  };
+  for (const car of [first, second, active]) Object.assign(car, { baseOffset: 0, botSkill: 1 });
+  state.cars = [second, first, active];
+  placeForFinish(first, 11, 30);
+  placeForFinish(second, 2, 29);
+  placeForFinish(active, -25, 36);
+  first.nextCheckpoint = second.nextCheckpoint = 0;
+
+  first.updateCheckpoints();
+  assert.deepEqual([first.classification, first.physicalRaceState], ['checkered', 'cooldown']);
+  assert.equal(race.deadline, 56000);
+  race.tick();
+  assert.equal(second.classification, 'checkered');
+  assert.equal(race.deadline, 56000);
+  assert.deepEqual(state.finishedCarsOrder, [first, second]);
+  assert.equal(first.totalRaceTime, 10);
+  assert.ok(second.totalRaceTime > first.totalRaceTime);
+  const results = [first, second].map(official);
+  const starts = [first, second].map(car => racePosition(car, state.trackPath).s);
+  assert.equal(closeOfflineRace(false), false);
+
+  for (let tick = 0; tick < 120; tick++) assert.ok(race.tick() >= 0, `overlap at tick ${tick}`);
+  for (const [i, car] of [first, second].entries()) {
+    assert.ok(racePosition(car, state.trackPath).s - starts[i] > 30);
+    assert.equal(car.currentSurface, 'TARMAC');
+    assert.equal(car.lastBoostRequested, false);
+  }
+  assert.deepEqual([first, second].map(official), results);
+  assert.ok(sawCooldownTraffic);
+  assert.equal(active.rank, 3);
+  placeForFinish(active, 4, 35);
+  active.nextCheckpoint = 0;
+  active.updateCheckpoints();
+  assert.deepEqual(state.finishedCarsOrder, [first, second, active]);
+  assert.equal(closeOfflineRace(false), true);
+  assert.ok(state.cars.every(car => car.physicalRaceState === 'ended'));
+  const stopped = state.cars.map(car => [car.x, car.y, car.vx, car.vy]);
+  integrateOfflineCars();
+  assert.deepEqual(state.cars.map(car => [car.x, car.y, car.vx, car.vy]), stopped);
+  assert.deepEqual([first, second].map(official), results);
+});
+
+test('cooldown follows a curve, preserves collision impulses and keeps timeout classification separate', t => {
+  const race = finishFixture(t);
+  const finisher = new Car('#f00', 'finished', false, 0, false);
+  const trailing = new Car('#fff', 'trailing', true, 1);
+  const leading = new Car('#000', 'leading', true, 2);
+  state.cars = [finisher, trailing, leading];
+  placeForFinish(finisher, 0, 32);
+  finisher.nextCheckpoint = 0;
+  finisher.updateCheckpoints();
+  assert.equal(finisher.recordManualGearShiftRequest(-1), false);
+  const result = official(finisher);
+  const curve = state.trackPath.find(point => point.smoothedCurvature > 0.008 && point.smoothedCurvature < 0.015);
+  assert.ok(curve);
+  placeForFinish(finisher, curve.cumulativeDistance, 24);
+  placeForFinish(trailing, curve.cumulativeDistance - 100, 24);
+  placeForFinish(leading, curve.cumulativeDistance + 180, 24);
+  const startingHeading = finisher.angle;
+  state.keys = { KeyS: true, Space: true };
+  for (let tick = 0; tick < 60; tick++) race.tick();
+  assert.ok(Math.abs(finisher.angle - startingHeading) > 0.04);
+  assert.ok(['TARMAC', 'KERB'].includes(finisher.currentSurface));
+  assert.equal(finisher.lastBoostRequested, false);
+  assert.deepEqual(official(finisher), result);
+
+  Object.assign(trailing, { x: finisher.x - 2, y: finisher.y, vx: finisher.vx + 0.1, vy: finisher.vy });
+  const previousVx = finisher.vx;
+  handleCarCollisions();
+  assert.ok(finisher.vx > previousVx);
+  assert.ok(Math.hypot(finisher.x - trailing.x, finisher.y - trailing.y) >= 3.2 - 1e-9);
+  assert.deepEqual(official(finisher), result);
+  trailing.progress = 1;
+  leading.progress = 2;
+  assert.equal(closeOfflineRace(true), true);
+  assert.equal(closeOfflineRace(true), false);
+  assert.deepEqual(state.finishedCarsOrder, [finisher, leading, trailing]);
+  assert.deepEqual(official(finisher), result);
+  assert.equal(leading.classification, 'timeout');
+  assert.equal(trailing.classification, 'timeout');
+  assert.equal(leading.totalRaceTime, 0);
+  assert.ok(state.cars.every(car => car.physicalRaceState === 'ended'));
+});
+
+test('ghost race records freeze at the checkered flag', t => {
+  const race = finishFixture(t, 'ghost');
+  const car = new Car('#f00', 'ghost', false, 0);
+  state.cars = [car];
+  placeForFinish(car, 0, 30);
+  car.nextCheckpoint = 0;
+  state.currentRacePath = [{ x: car.x, y: car.y, a: car.angle }];
+  state.currentLapPath = [...state.currentRacePath];
+  car.updateCheckpoints();
+  const record = structuredClone([state.bestRaceTime, state.bestRacePath, state.bestLapPath, state.currentRacePath]);
+  assert.equal(state.bestRaceTime, 10);
+  for (let tick = 0; tick < 30; tick++) race.tick();
+  assert.deepEqual([state.bestRaceTime, state.bestRacePath, state.bestLapPath, state.currentRacePath], record);
+  assert.equal(closeOfflineRace(false), true);
+});
+
+test('the cooldown planner follows traffic without preparing a pass or defending', () => {
+  const ego = racer('ego', 100, 0, 40);
+  const leader = racer('leader', 143, 0, 32);
+  const rear = racer('rear', 83, 0, 43);
+  const pass = { ...base, ego, field: [ego, leader] };
+  assert.equal(new RacePlanner().plan(pass).action, 'prepare');
+  assert.equal(new RacePlanner().plan({ ...pass, cooldown: true }).action, 'follow');
+  const defend = { ...base, ego, field: [ego, rear] };
+  assert.equal(new RacePlanner().plan(defend).action, 'defend');
+  assert.equal(new RacePlanner().plan({ ...defend, cooldown: true }).action, 'hold');
+});
 
 test('side-by-side cars keep their own corridor, including across the finish line', () => {
   const ego = racer('ego', 1999, -3, 38);

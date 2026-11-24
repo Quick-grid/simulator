@@ -1,12 +1,14 @@
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { validatePilotPolicy } from '../src/ai/pilotPolicy.js';
 
 const trackIds = [21, 16, 14, 8, 4];
 const seeds = [17, 83];
 const ticksPerSecond = 60;
 const maxTicks = 120 * ticksPerSecond;
-const args = process.argv.slice(2);
+const cli = process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url;
+const args = cli ? process.argv.slice(2) : [];
 const option = name => args.find(arg => arg.startsWith(name + '='))?.slice(name.length + 1);
 const mode = args[0] && !args[0].startsWith('--') ? args[0] : 'current';
 const recordIntervals = args.includes('--trace');
@@ -16,7 +18,7 @@ const packOnly = args.includes('--pack-only');
 const durations = (option('--seconds') ?? '30').split(',').map(Number);
 const selectedTrack = option('--track') && Number(option('--track'));
 if (!['current', 'legacy'].includes(mode)) throw new Error('Use current or legacy');
-if (durations.some(seconds => ![30, 60, 120, 180].includes(seconds))) throw new Error('Use 30, 60, 120 or 180 seconds');
+if (durations.some(seconds => ![30, 60, 120, 180, 300].includes(seconds))) throw new Error('Use 30, 60, 120, 180 or 300 seconds');
 if (selectedTrack !== undefined && !trackIds.includes(selectedTrack)) throw new Error('Unknown benchmark track');
 if (!diagnostics && (recordIntervals || recordFailures)) throw new Error('Trace capture requires diagnostics');
 const source = option('--repo');
@@ -28,12 +30,16 @@ const [{ Car }, { handleCarCollisions, integrateOfflineCars, state }, { generate
 ]);
 
 let tick;
-function setup(trackId, condition, seed, count) {
-  let randomState = seed;
-  Math.random = () => {
+export function seededRandom(seed) {
+  let randomState = seed >>> 0;
+  return () => {
     randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0;
     return randomState / 2 ** 32;
   };
+}
+
+function setup(trackId, condition, seed, count, trial) {
+  Math.random = seededRandom(seed);
   tick = 0;
   Object.defineProperty(performance, 'now', {
     configurable: true, value: () => 1000 + tick * 1000 / ticksPerSecond
@@ -47,7 +53,15 @@ function setup(trackId, condition, seed, count) {
 
   state.cars = Array.from({ length: count }, (_, slot) => {
     const bot = new Car('#ff0000', 'GT3 benchmark', true, slot);
+    bot.raceStartTime = bot.lapStartTime = performance.now();
     if (mode === 'legacy') bot.brain.driver = 'legacy';
+    if (trial) {
+      bot.participantId = `offline-slot-${slot}`;
+      if (slot === trial.slot) {
+        const computeInputs = bot.brain.computeInputs.bind(bot.brain);
+        bot.brain.computeInputs = projection => computeInputs(projection, trial.policy);
+      }
+    }
     return bot;
   });
   return state.cars;
@@ -87,8 +101,8 @@ function simulate(trackId, condition, seed) {
   };
 }
 
-function simulatePack(trackId, condition, count, seconds) {
-  const cars = setup(trackId, condition, 17, count);
+function simulatePack(trackId, condition, count, seconds, seed = 17, trial) {
+  const cars = setup(trackId, condition, seed, count, trial);
   const { trackPath, totalTrackLength, selectedTrackData } = state;
   const packTicks = seconds * ticksPerSecond;
   const hash = createHash('sha256');
@@ -106,7 +120,7 @@ function simulatePack(trackId, condition, count, seconds) {
     longestViableBlockTicks: 0, openViableBlock: 0, passes: 0, accepted: 0, completed: 0, aborted: 0,
     releaseAcceptedDuringBlock: 0, viableTicksInBlock: 0, mostViableTicksInBlock: 0,
     exits: 0, offTicks: 0, wasOff: false, lapTicks: [], lap: 1, lapStartTick: 0,
-    sectorTicks: [], sectorStart: 0, metresDriven: 0, activeTicks: 0,
+    sectorTicks: [], sectorStart: 0, metresDriven: 0, raceMetres: 0, activeTicks: 0, finish: null,
     contacts: 0, overlapTicks: 0, maxPenetrationMetres: 0, maxClosingMps: 0,
     reasons: {}, blockedBy: {}, rejectedWhileBlocked: {}, maneuvers: {}, intervalManeuvers: {}, intervals: []
   }));
@@ -117,14 +131,18 @@ function simulatePack(trackId, condition, count, seconds) {
   if (diagnostics && mode === 'current') cars.forEach((car, slot) => {
     car.brain.raceTrace = trace => { traces[slot] = trace; };
   });
-  if (traceFailures) cars.forEach((car, slot) => {
-    const computeInputs = car.brain.computeInputs.bind(car.brain);
-    car.brain.computeInputs = (...args) => {
+  function captureControls(controller, method, slot) {
+    const computeInputs = controller[method].bind(controller);
+    controller[method] = (...args) => {
       const inputs = computeInputs(...args);
       const { steerInput, throttleInput, brakeInput, plan } = inputs;
-      controls[slot] = { steerInput, throttleInput, brakeInput, offset: plan?.offset, duration: plan?.duration };
+      controls[slot] = { steerInput, throttleInput, brakeInput, action: plan?.action, offset: plan?.offset, duration: plan?.duration };
       return inputs;
     };
+  }
+  if (traceFailures) cars.forEach((car, slot) => {
+    captureControls(car.brain, 'computeInputs', slot);
+    if (car.computeCooldownInputs) captureControls(car, 'computeCooldownInputs', slot);
   });
   let field = cars.map(car => racePosition(car, trackPath));
   const startingS = field.map(car => car.s);
@@ -146,9 +164,11 @@ function simulatePack(trackId, condition, count, seconds) {
         * surface * (wet ? 0.74 : 1) * (0.80 + temperature * 0.20) * (1 - car.tyreWear * 0.22);
       return {
         tick, slot, speed: t?.speed, target: t?.targetSpeed, envelope: t?.envelopeSpeed, limit: t?.limit,
-        action: t?.action, previousAction: t?.previousAction,
-        position: t?.position && { ...t.position, id: undefined }, ...controls[slot],
+        ...controls[slot], action: t?.action ?? controls[slot]?.action, previousAction: t?.previousAction,
+        position: { ...(t?.position ?? racePosition(car, trackPath)), id: undefined },
         x: car.x, y: car.y, heading: car.angle, segmentIdx, lateralDist, finished: car.finished, lap: car.currentLap,
+        classification: car.classification ?? (car.finished ? 'checkered' : 'racing'),
+        physicalRaceState: car.physicalRaceState ?? (car.finished ? 'damping' : 'racing'),
         groundSpeed: speed * ticksPerSecond,
         surface: car.currentSurface, halfWidth: selectedTrackData.trackWidth / 2,
         grip: Number.isFinite(grip) ? grip : null, yawRate: car.yawRate, rearSlip: car.rearSlip,
@@ -220,8 +240,16 @@ function simulatePack(trackId, condition, count, seconds) {
       const surface = cars[i].currentSurface;
       const off = surface === 'GRAVEL' || surface === 'RUNOFF';
       offTicks += Number(off);
-      progress[i] += signedRaceGap(field[i].s, next[i].s, totalTrackLength);
       const car = cars[i], m = metrics[i], trace = traces[i];
+      const advance = signedRaceGap(field[i].s, next[i].s, totalTrackLength);
+      progress[i] += advance;
+      if (active[i]) {
+        m.raceMetres += advance;
+        if (car.finished) {
+          m.finish = { tick, rank: state.finishedCarsOrder.indexOf(car) + 1, time: car.totalRaceTime,
+            lap: car.currentLap, s: next[i].s, x: car.x, y: car.y, speed: next[i].speed };
+        }
+      }
       const values = [car.x, car.y, car.vx, car.vy, car.angle, car.currentLap, car.nextCheckpoint, Number(car.finished),
         ['TARMAC', 'KERB', 'RUNOFF', 'GRAVEL'].indexOf(surface),
         car.lastSteerInput ?? 0, car.lastThrottleInput ?? 0, car.lastBrakeInput ?? 0, car.yawRate, car.brakePressure];
@@ -306,37 +334,70 @@ function simulatePack(trackId, condition, count, seconds) {
     hash.update(frame);
     if (traceFailures) capture(events);
     field = next;
+    if (trial && count === 1 && cars[0].finished) break;
   }
+  const raceDistances = metrics.map(m => m.raceMetres).sort((a, b) => a - b);
   return {
-    trackId, condition, count, seed: 17, ticks: packTicks, offTicks, contactTicks, contacts,
+    trackId, condition, count, seed, ticks: Math.min(tick, packTicks), offTicks, contactTicks, contacts,
     simulationHash: hash.digest('hex'), firstFailure, ...(traceFailures && { failures }),
     maxPenetrationMetres: Number(maxPenetration.toFixed(3)), maxClosingMps: Number(maxClosingMps.toFixed(3)),
     minDistanceMetres: Math.round(Math.min(...progress)),
     medianDistanceMetres: Math.round([...progress].sort((a, b) => a - b)[Math.floor(count / 2)]),
+    minRaceDistanceMetres: Math.round(raceDistances[0]),
+    medianRaceDistanceMetres: Math.round(raceDistances[Math.floor(count / 2)]),
     bots: metrics.map(({ openBlock, openViableBlock, viableTicksInBlock, wasOff, lap, lapStartTick, intervalManeuvers, intervals, ...m }, i) => ({
       slot: i, metres: Math.round(progress[i]), ...m,
+      raceMetres: Math.round(m.raceMetres), postFinishMetres: Math.round(progress[i] - m.raceMetres),
       meanSpeedMps: m.metresDriven * ticksPerSecond / Math.max(1, m.activeTicks),
       ...(recordIntervals && { intervals })
     }))
   };
 }
 
-const originalRandom = Math.random;
-const originalLog = console.log;
-const originalClock = Object.getOwnPropertyDescriptor(performance, 'now');
-let scenarios, packs;
-try {
-  console.log = console.error; // Keep legacy diagnostics out of the JSON report.
-  scenarios = packOnly ? [] : trackIds.filter(trackId => !selectedTrack || trackId === selectedTrack)
-    .flatMap(trackId => ['dry', 'wet'].flatMap(condition =>
-    seeds.map(seed => simulate(trackId, condition, seed))));
-  packs = durations.flatMap(seconds => [[21, 'dry', 19], [8, 'wet', 19], [16, 'dry', 10], [14, 'wet', 10]]
-    .filter(([trackId]) => !selectedTrack || trackId === selectedTrack)
-    .map(scenario => simulatePack(...scenario, seconds)));
-} finally {
-  Math.random = originalRandom;
-  console.log = originalLog;
-  if (originalClock) Object.defineProperty(performance, 'now', originalClock);
-  else delete performance.now;
+export function officialPackCases(secondsList = [30, 60, 120, 180]) {
+  return secondsList.flatMap(seconds => [[21, 'dry', 19], [8, 'wet', 19], [16, 'dry', 10], [14, 'wet', 10]]
+    .map(([trackId, condition, count]) => ({ trackId, condition, count, seed: 17, seconds })));
 }
-console.log(JSON.stringify({ mode, ticksPerSecond, scenarios, packs }, null, 2));
+
+function withSimulationClock(run) {
+  const originalRandom = Math.random;
+  const originalClock = Object.getOwnPropertyDescriptor(performance, 'now');
+  try {
+    return run();
+  } finally {
+    Math.random = originalRandom;
+    if (originalClock) Object.defineProperty(performance, 'now', originalClock);
+    else delete performance.now;
+  }
+}
+
+export function runOfflineTrial({ trackId, condition, count, seed, seconds }, pilotId, policy, slot) {
+  validatePilotPolicy(policy, pilotId);
+  if (!trackIds.includes(trackId) || !['dry', 'wet'].includes(condition) || !Number.isInteger(count) || count < 1 || count > 19
+    || !Number.isInteger(seed) || seed < 0 || seed > 0xffffffff || !Number.isInteger(seconds) || seconds < 1 || seconds > 240
+    || !Number.isInteger(slot) || slot < 0 || slot >= count) throw new Error('Invalid offline trial configuration');
+  const previousState = { ...state };
+  try {
+    return withSimulationClock(() => simulatePack(trackId, condition, count, seconds, seed, { policy, slot }));
+  } finally {
+    Object.assign(state, previousState);
+  }
+}
+
+if (cli) {
+  const originalLog = console.log;
+  let results;
+  try {
+    console.log = console.error; // Keep legacy diagnostics out of the JSON report.
+    results = withSimulationClock(() => ({
+      mode, ticksPerSecond,
+      scenarios: packOnly ? [] : trackIds.filter(trackId => !selectedTrack || trackId === selectedTrack)
+        .flatMap(trackId => ['dry', 'wet'].flatMap(condition => seeds.map(seed => simulate(trackId, condition, seed)))),
+      packs: officialPackCases(durations).filter(({ trackId }) => !selectedTrack || trackId === selectedTrack)
+        .map(({ trackId, condition, count, seconds, seed }) => simulatePack(trackId, condition, count, seconds, seed))
+    }));
+  } finally {
+    console.log = originalLog;
+  }
+  console.log(JSON.stringify(results, null, 2));
+}

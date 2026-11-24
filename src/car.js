@@ -17,6 +17,11 @@ import { playerSteering } from './raceSettings.js';
 import { WAKE_TUNING } from './aerodynamics.js';
 import { getStartingGrid } from './startingGrid.js';
 import { BOOST_TUNING, updateBoost } from './boost.js';
+import { driveGt3, racePosition, trackOffsetPoint } from './ai/gt3Driver.js';
+import { RacePlanner } from './ai/racePlanner.js';
+
+// Keep circulating on the normal track where no pit-lane route is modeled.
+const COOLDOWN_MAX_SPEED_MPS = 60;
 
 export class Car {
   constructor(color, name, isBot, index, isAuto = true) {
@@ -69,6 +74,8 @@ export class Car {
     this.nextCheckpoint = 1;
     this.pathIndex = slot.pathIndex;
     this.finished = false;
+    this.classification = 'racing';
+    this.physicalRaceState = 'racing';
     this.rank = index + 1;
     this.progress = 0;
 
@@ -98,7 +105,7 @@ export class Car {
   shiftDown() { if (this.gear > 1) this.gear--; }
 
   recordManualGearShiftRequest(direction) {
-    if (this.isBot || this.isAuto || (direction !== -1 && direction !== 1)) return false;
+    if (this.finished || this.isBot || this.isAuto || (direction !== -1 && direction !== 1)) return false;
     if (!this.pendingManualShiftSnapshot) {
       this.pendingManualShiftSnapshot = { gear: this.gear, rpm: this.rpm };
     }
@@ -149,16 +156,44 @@ export class Car {
     return { lateralDist: Math.sqrt(minPerpDist), closestIdx: bestIdx, segmentIdx: bestSegIdx, segmentT: bestSegT };
   }
 
+  classifyFinish() {
+    if (this.classification !== 'racing') return;
+    this.classification = 'checkered';
+    this.finished = true;
+    this.physicalRaceState = 'cooldown';
+    this.totalRaceTime = (performance.now() - this.raceStartTime) / 1000;
+    this.rank = state.finishedCarsOrder.push(this);
+    this.boostActive = false;
+    this.boostCarry = false;
+  }
+
+  endPhysicalRace(timedOut = false) {
+    if (timedOut && this.classification === 'racing') this.classification = 'timeout';
+    this.physicalRaceState = 'ended';
+    this.boostActive = false;
+  }
+
+  computeCooldownInputs(projection) {
+    const { trackPath, selectedTrackData, trackCondition, totalTrackLength, cars } = state;
+    const position = racePosition(this, trackPath, projection);
+    const width = selectedTrackData?.trackWidth || 24;
+    const planner = this.cooldownPlanner ??= new RacePlanner();
+    const tick = this.cooldownTick = (this.cooldownTick ?? 0) + 1;
+    return driveGt3(this, trackPath, width, trackCondition, position,
+      (preferred, desiredSpeed, lateralBudget, recovering, approachingBend, tightDistance) => planner.plan({
+        ego: position, field: state.botField ?? cars.map(car => racePosition(car, trackPath)),
+        length: totalTrackLength, width, preferred, desiredSpeed: Math.min(desiredSpeed, COOLDOWN_MAX_SPEED_MPS),
+        lateralBudget, tick, recovering, approachingBend, tightDistance, cooldown: true,
+        trackPoint: (distance, offset) => trackOffsetPoint(trackPath, distance, offset)
+      }));
+  }
+
   update() {
     const { trackPath, selectedTrackData, cars, keys, gameMode, floatingNotices, particles, skidMarks } = state;
     if (!trackPath || trackPath.length === 0) return;
 
-    if (this.finished) {
-      this.boostActive = false;
-      this.vx *= 0.94; this.vy *= 0.94;
-      this.x += this.vx; this.y += this.vy;
-      return;
-    }
+    if (this.physicalRaceState === 'ended') return;
+    const coolingDown = this.physicalRaceState === 'cooldown';
 
     // Manual shifts are edge-triggered before this physics tick. Retain their
     // pre-effect state for the V3 State(t) snapshot without changing gameplay.
@@ -313,7 +348,9 @@ export class Car {
       }
     }
 
-    if (this.isBot) {
+    if (coolingDown) {
+      ({ throttleInput, brakeInput, steerInput } = this.computeCooldownInputs({ segmentIdx, segmentT }));
+    } else if (this.isBot) {
       // --- CONTROLE INTELIGENTE VIA MACHINE LEARNING (BotBrain) ---
       if (this.brain) {
         const inputs = this.brain.computeInputs({ segmentIdx, segmentT });
@@ -343,7 +380,7 @@ export class Car {
     this.lastThrottleInput = throttleInput;
     this.lastBrakeInput = brakeInput;
     this.lastSteerInput = steerInput;
-    this.lastBoostRequested = !this.isBot && Boolean(keys.Space);
+    this.lastBoostRequested = !coolingDown && !this.isBot && Boolean(keys.Space);
     this.lastGearShiftRequest = manualGearShiftRequest;
     // Sinalizar que o mlObservation deste tick já tem a action correspondente disponível
     this.mlObservationReady = true;
@@ -377,7 +414,7 @@ export class Car {
     const boostSpeedLimit = MAX_INTERNAL_SPEED * BOOST_TUNING.maxSpeedKmh / MAX_SPEED_KMH;
     updateBoost(this, this.lastBoostRequested,
       throttleInput > 0 && brakeInput === 0 && fwdVelPre >= 0 && this.currentSurface === 'TARMAC' && speed < boostSpeedLimit,
-      state.racePhase === 'racing' && !state.isPaused && !this.isBot);
+      state.racePhase === 'racing' && !state.isPaused && !this.isBot && !coolingDown);
     if (this.boostActive) this.boostCarry = true;
     else if (speed <= GT3_TOP_SPEED || fwdVelPre <= 0 || brakeInput > 0 || this.currentSurface !== 'TARMAC') this.boostCarry = false;
     // Only preserve earned boost momentum. Braking and off-road losses are unchanged.
@@ -461,7 +498,7 @@ export class Car {
 
     // S brakes to a stop before requesting reverse. Drag opposes signed motion.
     const reverseLimit = MAX_INTERNAL_SPEED * 50 / MAX_SPEED_KMH;
-    const reversing = !this.isBot && this.lastBrakeInput > 0 && throttleInput === 0 && fwdVel <= 0;
+    const reversing = !this.finished && !this.isBot && this.lastBrakeInput > 0 && throttleInput === 0 && fwdVel <= 0;
     const signedBrake = reversing
       ? -Math.min(brakeAccel * 0.35, rearLongLimit, Math.max(0, reverseLimit + fwdVel))
       : -Math.sign(fwdVel) * Math.min(brakeAccel, Math.abs(fwdVel));
@@ -578,7 +615,7 @@ export class Car {
   updateCheckpoints() {
     if (this.finished) return;
 
-    const { trackPath, totalLaps, selectedTrack, gameMode, finishedCarsOrder } = state;
+    const { trackPath, totalLaps, selectedTrack, gameMode } = state;
     if (!trackPath || trackPath.length === 0) return;
 
     const totalPoints = trackPath.length;
@@ -615,9 +652,7 @@ export class Car {
         this.nextCheckpoint = 1;
 
         if (this.currentLap > totalLaps) {
-          this.finished = true;
-          this.totalRaceTime = (performance.now() - this.raceStartTime) / 1000;
-          finishedCarsOrder.push(this);
+          this.classifyFinish();
 
           if (!this.isBot) {
             if (state.bestRaceTime === null || this.totalRaceTime < state.bestRaceTime) {

@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "definedBeforeOptimization": true,
+  "referenceCpuMsPerSimSecond20": 209.67,
+  "maximumCpuMsPerSimSecond20": 104.835,
+  "maximumCpuFractionVsRepeatedB20": 0.5,
+  "maximumSpaMedianProgressLossVsA30": 0.05,
+  "minimumOriginalMaintainedPasses": 12,
+  "maximumCleanContacts": 0,
+  "maximumCleanOverlaps": 0,
+  "maximumCleanOffTicks": 0,
+  "maximumCleanProjectionJumps": 0,
+  "maximumContinuousBlockSeconds": 3,
+  "clearanceM": 7.6,
+  "holdSeconds": 1,
+  "historicalCheckpointsS": [30, 60, 120, 180, 300],
+  "extendedRaceSeconds": 360,
+  "renderHz": [30, 60, 144],
+  "timingReplicates": 5,
+  "warmupTicks": 100,
+  "measuredTicks": 720,
+  "physicsProfile": "3.4-gt3-power-anchor-preliminary"
+}

@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "definedAfterBaselineBeforeOptimization": true,
+  "baseline": "Quick-grid-validation/gt3-phase-3-6-1/matrix-baseline-headless.json",
+  "gateHistorical": {"maximumP95RafTimestampIntervalMs10Cars":16.7,"warmupSeconds":3,"measurementSeconds":10,"repeats":3,"unchanged":true,"requiresExplicitUserApprovalToReplace":true},
+  "complementary": {
+    "poolRawSamplesWithinConfiguration":true,
+    "neverAveragePercentiles":true,
+    "maximumP95TimestampDeltaFromEmptyMs":0.5,
+    "maximumP99TimestampIntervalMs":20,
+    "maximumP99ActualAppCallbackArrivalMs":34.333333333333336,
+    "maximumFractionTimestampIntervalsOverTwoPeriods":0.005,
+    "maximumFractionLongIntervalsOver50Ms":0.001,
+    "maximumP95ApplicationWorkMs":16.7,
+    "maximumP99ApplicationWorkMs":25,
+    "maximumP95AutomatedInputDispatchDelayMs":8,
+    "maximumP95AutomatedInputToFirstPhysicsCallbackEndMs":50,
+    "minimumInputSamplesForPercentileClaim":20,
+    "minimumMeasuredStageImprovementForOptimizationPercent":20,
+    "maximumAcceptableOtherStageP95RegressionPercent":10,
+    "rule":"Supplementary evaluation only; cannot approve the historical gate or hide isolated spikes. Untraced measurements qualify performance; traces diagnose causes and their overhead is separate."
+  },
+  "environment":{"nominalRefreshHz":60,"viewport":{"width":1280,"height":720,"deviceScaleFactor":1},"physicsHz":60,"substeps":8,"plannerHz":10,"sameChromeSessionPerMatrix":true},
+  "cleanSafety":{"contacts":0,"overlaps":0,"offTicks":0,"projectionJumps":0},
+  "requiredMaintainedPasses":12,
+  "requiredIntentionalWetImpacts":2,
+  "physicalOrAiChangesAllowed":false
+}

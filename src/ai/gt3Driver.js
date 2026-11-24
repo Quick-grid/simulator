@@ -1,5 +1,6 @@
 import { sampleTrackDistance } from '../brakingBoards.js';
 import { FORCA_FREIO_MAX, GT3_WHEELBASE, MAX_INTERNAL_SPEED } from '../constants.js';
+import { policyOffset } from './pilotPolicy.js';
 
 export const BOT_TICK_HZ = 60;
 export const REJOIN_LOOKAHEAD = 5;
@@ -102,17 +103,17 @@ function getSpeedProfile(path, wet) {
         ? tightSide * clamp((distanceToReversal - distanceToTightTurn - 22) / 14, 0, 1) : 0;
     }
   }
-  const profile = { speeds, curvature, bendDistance, tightTurn, tightDistance, cornerSetup };
+  const profile = { speeds, curvature, bendDistance, tightTurn, tightDistance, cornerSetup, length };
   cached.set(wet, profile);
   return profile;
 }
 
-export function driveGt3(car, path, width, condition, position, chooseManeuver, debug = false, trace) {
+export function driveGt3(car, path, width, condition, position, chooseManeuver, debug = false, trace, offlinePolicy) {
   const speed = Math.hypot(car.vx, car.vy);
   const wet = condition === 'wet';
-  const { speeds, curvature, bendDistance, tightTurn, tightDistance, cornerSetup } = getSpeedProfile(path, wet);
+  const { speeds, curvature, bendDistance, tightTurn, tightDistance, cornerSetup, length } = getSpeedProfile(path, wet);
   const { d, lateralSpeed, index } = position;
-  const edge = Math.max(0, width / 2 - car.radius - 0.4);
+  const edge = Math.max(0, width / 2 - car.radius - 0.4 - (offlinePolicy?.safetyMarginMetres ?? 0));
   const recovering = Math.abs(d) > edge || car.currentSurface !== 'TARMAC';
   const predictedOffset = d + lateralSpeed * 0.4;
   const edgeRisk = Math.max(0, Math.abs(predictedOffset) - edge + 1);
@@ -127,14 +128,27 @@ export function driveGt3(car, path, width, condition, position, chooseManeuver, 
   }
   const turn = Math.max(curvature[index], curvature[preview]);
   const offsetRadiusMargin = Math.sqrt(Math.max(0.50, 1 - turn * Math.max(0, Math.abs(d) - 1.5)));
-  let speedLimit = Math.min(speeds[index], speeds[preview]) * Math.min(1, car.botSkill) * offsetRadiusMargin;
+  let speedLimit = Math.min(speeds[index], speeds[preview]) * Math.min(1, car.botSkill ?? 1) * offsetRadiusMargin;
+  if (offlinePolicy && !recovering && edgeRisk === 0) {
+    // Extra preview can only lower the speed already allowed by the envelope.
+    const extendedDistance = Math.min(30, previewDistance + speed * offlinePolicy.brakePreviewTicks);
+    while (offlinePolicy.brakePreviewTicks > 0 && distance < extendedDistance) {
+      distance += path[preview].segmentLength;
+      preview = (preview + 1) % path.length;
+      speedLimit = Math.min(speedLimit, speeds[preview] * Math.min(1, car.botSkill ?? 1) * offsetRadiusMargin);
+    }
+    if (turn >= 0.012) {
+      speedLimit *= speeds[preview] <= speeds[index] ? offlinePolicy.entrySpeedScale : offlinePolicy.exitSpeedScale;
+    }
+  }
   if (recovering) speedLimit = Math.min(speedLimit, car.currentSurface === 'GRAVEL' ? 0.17 : 0.32);
   else if (edgeRisk > 0) speedLimit *= Math.max(0.45, 1 - edgeRisk * 0.13);
 
   // A tight inside offset can require more steering lock than the car has.
   // Set up on the outside while the wheels are still on the approach.
   const setupOffset = -cornerSetup[index] * Math.min(3.5, edge * 0.45);
-  const preferred = recovering || edgeRisk > 0 ? 0 : clamp(setupOffset + car.baseOffset * 0.30, -edge, edge);
+  const offset = offlinePolicy ? policyOffset(offlinePolicy, position.s, length) : 0;
+  const preferred = recovering || edgeRisk > 0 ? 0 : clamp(setupOffset + (car.baseOffset ?? 0) * 0.30 + offset, -edge, edge);
   const lateralBudget = (wet ? 4 : 6) / (1 + turn * 20);
   if (trace) Object.assign(trace, { envelopeSpeed: speedLimit * BOT_TICK_HZ, curvature: turn, recovering });
   const approachingBend = bendDistance[index] < Math.max(100, position.speed * 4.8);

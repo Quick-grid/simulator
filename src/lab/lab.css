@@ -1,0 +1,17 @@
+.v2-lab-launch { display:block; margin:12px 0 0; min-height:44px; background:none; border:1px solid #59667b; color:#b8c5da; padding:10px 16px; font:600 13px 'Segoe UI',sans-serif; cursor:pointer; }
+.v2-lab-dialog { width:min(480px,calc(100vw - 48px)); max-height:85vh; overflow:auto; color:#f4f7ff; background:#111722; border:1px solid #59667b; padding:24px; font:14px/1.5 'Segoe UI',sans-serif; }
+.v2-lab-dialog::backdrop { background:#000b; }
+.v2-lab-dialog h2 { font-size:20px; margin:0 0 12px; }
+.v2-lab-dialog p { color:#b8c5da; }
+.v2-lab-dialog label { display:block; margin-top:12px; }
+.v2-lab-dialog select,.v2-lab-dialog input[type=number] { box-sizing:border-box; width:100%; min-height:44px; background:#0e141f; color:#f4f7ff; border:1px solid #59667b; padding:8px; font:inherit; }
+.v2-check { display:flex!important; gap:10px; align-items:center; min-height:44px; }
+.v2-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+.v2-actions button { width:auto; flex:1 0 auto; min-height:44px; padding:8px 12px; background:#111722; border:1px solid #71839e; color:#f4f7ff; font:600 12px 'Segoe UI',sans-serif; cursor:pointer; }
+.v2-actions button:focus-visible,.v2-lab-launch:focus-visible,.v2-lab-dialog select:focus-visible,.v2-lab-dialog input:focus-visible { outline:2px solid #a1c5ff; outline-offset:3px; }
+.v2-lab-toolbar { position:fixed; top:86px; right:24px; max-width:min(440px,calc(100vw - 48px)); z-index:60; padding:10px 14px; background:#111722f2; border-left:3px solid #5b97ff; color:#f4f7ff; font:12px/1.5 'Segoe UI',sans-serif; }
+.v2-lab-toolbar strong,.v2-lab-toolbar span { display:block; }
+.v2-lab-toolbar span { color:#b8c5da; }
+.v2-lab-technical { position:fixed; right:24px; top:235px; max-width:min(440px,calc(100vw - 48px)); max-height:40vh; overflow:auto; white-space:pre-wrap; padding:12px; color:#b8c5da; background:#111722f2; z-index:59; font:12px/1.5 monospace; pointer-events:none; }
+.v2-lab-active #hud-leaderboard { white-space:pre-line; max-height:38vh; overflow:auto; }
+@media(max-width:650px) { .v2-lab-toolbar {top:68px;right:10px;max-width:calc(100vw - 48px);} .v2-lab-technical {top:235px;right:10px;} .v2-lab-active #hud-leaderboard {top:245px;max-height:18vh;} }

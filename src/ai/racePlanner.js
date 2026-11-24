@@ -47,7 +47,7 @@ function sweptDistanceSquared(x, y, dx, dy) {
 // Release from standstill is checked in world coordinates. Curvilinear
 // rectangles are a useful reserve at race pace but can overlap across a bend
 // while the actual cars have room to separate.
-function canRoll(ego, opponents, trackPoint, offset, speedLimit, edge, diagnostic) {
+function canRoll(ego, opponents, trackPoint, offset, speedLimit, edge, diagnostic, safetyMargin) {
   let { x, y, angle, s } = ego;
   let speed = Math.hypot(ego.vx, ego.vy);
   let yaw = (ego.yawRate ?? 0) * BOT_TICK_HZ;
@@ -75,7 +75,7 @@ function canRoll(ego, opponents, trackPoint, offset, speedLimit, edge, diagnosti
     for (const other of opponents) {
       const ox = x - other.x - other.vx * step * i;
       const oy = y - other.y - other.vy * step * i;
-      const clearance = ego.radius + other.radius + 0.20;
+      const clearance = ego.radius + other.radius + 0.20 + safetyMargin;
       const initial = (ego.x - other.x) ** 2 + (ego.y - other.y) ** 2;
       const predicted = sweptDistanceSquared(ox, oy, dx - other.vx * step, dy - other.vy * step);
       if (predicted < Math.min(clearance ** 2, initial) - 0.005) {
@@ -131,7 +131,7 @@ function trajectory(ego, target, speedLimit, lateralBudget) {
   };
 }
 
-function isSafe(candidate, ego, opponents, edge, diagnostic, laneHold) {
+function isSafe(candidate, ego, opponents, edge, diagnostic, laneHold, safetyMargin) {
   let lastOffset = ego.d;
   let lastS = 0;
   const bound = Math.max(edge, Math.abs(ego.d));
@@ -151,19 +151,19 @@ function isSafe(candidate, ego, opponents, edge, diagnostic, laneHold) {
       const separation = at => other.d + lateralVelocity * Math.min(at, 1);
       const a = { s: lastS - other.gap - other.speed * previous, d: lastOffset - separation(previous) };
       const b = { s: s - other.gap - other.speed * time, d: d - separation(time) };
-      const halfLength = envelope + 1.8;
-      const halfWidth = envelope + 0.4 + time * 0.10;
+      const halfLength = envelope + 1.8 + safetyMargin;
+      const halfWidth = envelope + 0.4 + time * 0.10 + safetyMargin;
       if (!sweptConflict(a, b, halfLength, halfWidth)) continue;
       // An established lane is owned by the leading car. Braking it because a
       // rear car is projected to close makes the same-lane conflict worse.
       if (laneHold && other.gap < -halfLength && Math.abs(candidate.offset - ego.d) < 0.25) continue;
       const initialD = ego.d - other.d;
-      const initialInside = Math.abs(other.gap) < halfLength && Math.abs(initialD) < envelope + 0.42;
+      const initialInside = Math.abs(other.gap) < envelope + 1.8 && Math.abs(initialD) < envelope + 0.42;
       // Within the reserve, slow cars may open an existing safe gap. They
       // still have to respect the full swept footprint and cannot squeeze in.
       if (initialInside && candidate.speedLimit <= 8 && Math.abs(ego.speed) < 8 && Math.abs(other.speed) < 8
         && sweptDistanceSquared(a.s, a.d, b.s - a.s, b.d - a.d)
-          >= Math.max((envelope + 0.20) ** 2, other.gap ** 2 + initialD ** 2) - 0.015) continue;
+          >= Math.max((envelope + 0.20 + safetyMargin) ** 2, other.gap ** 2 + initialD ** 2) - 0.015) continue;
       if (diagnostic) Object.assign(diagnostic, {
         rejection: 'traffic', time, opponent: other.id, gap: other.gap, ds: a.s, dd: a.d
       });
@@ -191,8 +191,8 @@ export class RacePlanner {
   waiting = 'clear';
 
   plan({ ego, field, length, width, preferred, desiredSpeed, lateralBudget, tick, recovering, approachingBend,
-    tightDistance, trace, trackPoint }) {
-    const edge = Math.max(0, width / 2 - ego.radius - 0.4);
+    tightDistance, trace, trackPoint, cooldown = false, safetyMargin = 0 }) {
+    const edge = Math.max(0, width / 2 - ego.radius - 0.4 - safetyMargin);
     const opponents = field.filter(other => other.id !== ego.id)
       .map(other => ({ ...other, gap: signedRaceGap(ego.s, other.s, length) }))
       .filter(other => other.gap <= Math.max(105, (ego.speed - other.speed) * HORIZON + 12)
@@ -203,7 +203,7 @@ export class RacePlanner {
     const path = (offset, speedLimit) => trajectory(ego, clamp(offset, -edge, edge), speedLimit, lateralBudget);
     const safe = (candidate, maneuver, laneHold = false) => {
       const diagnostic = trace && { maneuver, offset: candidate.offset, speedLimit: candidate.speedLimit };
-      const accepted = isSafe(candidate, ego, opponents, edge, diagnostic, laneHold);
+      const accepted = isSafe(candidate, ego, opponents, edge, diagnostic, laneHold, safetyMargin);
       if (trace) trace.proposals.push({ ...diagnostic, accepted });
       return accepted;
     };
@@ -223,7 +223,7 @@ export class RacePlanner {
       return { ...candidate, action };
     };
     let followingSpeed = leader
-      ? followingPace(ego.speed, leader.speed, leader.gap, ego.radius + leader.radius + 1.8, desiredSpeed)
+      ? followingPace(ego.speed, leader.speed, leader.gap, ego.radius + leader.radius + 1.8 + safetyMargin, desiredSpeed)
       : desiredSpeed;
     // Queue on the approach, where the car can stop straight. Entering a
     // hairpin on the bumper ahead can leave too little rolling speed to steer.
@@ -253,7 +253,7 @@ export class RacePlanner {
           Math.min(desiredSpeed, approachingBend ? 9.5 : 3.5)]) {
           if (pace < 2) continue;
           const diagnostic = trace && { maneuver: 'release', offset, speedLimit: pace };
-          const accepted = canRoll(ego, worldOpponents, trackPoint, offset, pace, edge, diagnostic);
+          const accepted = canRoll(ego, worldOpponents, trackPoint, offset, pace, edge, diagnostic, safetyMargin);
           if (trace) trace.proposals.push({ ...diagnostic, accepted });
           if (accepted) {
             this.releaseOffset = offset;
@@ -301,7 +301,7 @@ export class RacePlanner {
       return select({ offset: preferred, speedLimit: desiredSpeed }, 'cruise');
     }
     const aborting = tick < this.abortUntil;
-    const canPrepare = !recovering && !aborting && !alongside && !crowded && !queue && leader && ego.speed > leader.speed + 3
+    const canPrepare = !cooldown && !recovering && !aborting && !alongside && !crowded && !queue && leader && ego.speed > leader.speed + 3
       && desiredSpeed > leader.speed + 3 && leader.gap > 10 && leader.gap < 62;
     if (canPrepare) {
       const separation = ego.radius + leader.radius + 1.35;
@@ -318,7 +318,7 @@ export class RacePlanner {
       }
     }
 
-    if (!aborting && !recovering && !leader && !queue && (follower || this.commitment?.action === 'defend')) {
+    if (!cooldown && !aborting && !recovering && !leader && !queue && (follower || this.commitment?.action === 'defend')) {
       const target = this.commitment?.target ?? ego.d;
       const until = this.commitment?.until ?? tick + 75;
       const defend = path(target, desiredSpeed);

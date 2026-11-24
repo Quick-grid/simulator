@@ -151,6 +151,42 @@ await test('real physics uses isolated room state; server alone advances cars an
   assert.ok(after.boostCharge < 1); assert.deepEqual(other.snapshot(), untouched);
   for (const key of Object.keys(original)) assert.equal(state[key], original[key], key);
 });
+await test('the server advances checkered cars until timeout and preserves result and snapshot formats', () => {
+  const start = performance.now();
+  const players = ['first', 'second'].map(id => ({ id, name: id, color: '#ff3333', auto: true,
+    connected: true, keys: { KeyS: true, Space: true }, inputAt: start }));
+  const sim = new OnlineSimulation(16, 1, 'dry', players);
+  sim.start(start - 10000);
+  const [finisher, trailing] = sim.context.cars;
+  sim.withContext(() => {
+    const { x, y, angle } = state.trackPath[0];
+    Object.assign(finisher, { x, y, angle, pathIndex: 0, nextCheckpoint: 0,
+      vx: Math.cos(angle) * 0.5, vy: Math.sin(angle) * 0.5 });
+    finisher.updateCheckpoints();
+  });
+  const result = sim.results()[0];
+  const before = sim.snapshot()[0];
+  assert.equal(result.finished, true);
+  assert.ok(result.time >= 10);
+  assert.equal(finisher.physicalRaceState, 'cooldown');
+  assert.ok(sim.finishAt > start);
+  assert.equal(sim.tick(players, start + 1000 / 60), false);
+  const during = sim.snapshot()[0];
+  assert.deepEqual(Object.keys(during), Object.keys(before));
+  assert.equal(during.finished, true);
+  assert.ok(Math.hypot(during.x - before.x, during.y - before.y) > 0.1);
+  assert.equal(finisher.lastBoostRequested, false);
+  assert.deepEqual(sim.results()[0], result);
+
+  assert.equal(sim.tick(players, sim.finishAt), true);
+  assert.equal(finisher.physicalRaceState, 'ended');
+  assert.equal(trailing.physicalRaceState, 'ended');
+  assert.equal(trailing.classification, 'timeout');
+  assert.deepEqual(sim.results(), [result, { id: 'second', name: 'second', finished: false, time: null, rank: 2 }]);
+  const ended = sim.snapshot();
+  assert.equal(sim.tick(players, sim.finishAt + 1000), true);
+  assert.deepEqual(sim.snapshot(), ended);
+});
 await test('two-stage tournament completes server checkpoints, scores stages and closes on final standings', () => {
   const f = fixtures(); f.room.settings.rounds = 2; readyStart(f);
   for (let stage = 1; stage <= 2; stage++) {

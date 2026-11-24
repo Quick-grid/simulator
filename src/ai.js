@@ -162,7 +162,7 @@ export class BotBrain {
   }
 
   // Tomada de Decisão em Tempo Real a 60 FPS
-  computeInputs(projection) {
+  computeInputs(projection, offlinePolicy) {
     if (this.driver === 'legacy') return this.computeLegacyInputs();
     const { trackPath, selectedTrackData, trackCondition, totalTrackLength, cars } = state;
     if (!trackPath.length) return { throttleInput: 0, brakeInput: 1, steerInput: 0 };
@@ -175,9 +175,9 @@ export class BotBrain {
       (preferred, desiredSpeed, lateralBudget, recovering, approachingBend, tightDistance) => this.planner.plan({
         ego: position, field: state.botField ?? cars.map(car => racePosition(car, trackPath)),
         length: totalTrackLength, width, preferred, desiredSpeed, lateralBudget, tick, recovering,
-        approachingBend, tightDistance, trace,
+        approachingBend, tightDistance, trace, safetyMargin: offlinePolicy?.safetyMarginMetres,
         trackPoint: (distance, offset) => trackOffsetPoint(trackPath, distance, offset)
-      }), debug, trace);
+      }), debug, trace, offlinePolicy);
     if (trace) this.raceTrace(trace);
     if (inputs.debug) debugBotTarget = inputs.debug;
     this.maneuver = inputs.plan?.action;
@@ -250,7 +250,7 @@ export class BotBrain {
     let carsNearbyCount = 0; // Quantos carros disputam a mesma curva no pelotão
 
     for (let other of cars) {
-      if (other === car || other.finished) continue;
+      if (other === car || (other.finished && other.physicalRaceState !== 'cooldown')) continue;
 
       const dx = other.x - car.x;
       const dy = other.y - car.y;

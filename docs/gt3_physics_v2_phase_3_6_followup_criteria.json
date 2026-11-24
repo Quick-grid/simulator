@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "scope": "phase-3.6-continuation; preserve V1",
+  "originalMaximumP95PresentationMs10Cars": 16.7,
+  "presentationMetricUnchanged": true,
+  "supplementaryMetric": "JavaScript frame work; never substitutes presentation interval",
+  "fullLapProfiles": [
+    { "trackId": 21, "wet": false, "count": 10, "seed": 17, "maximumSeconds": 360 },
+    { "trackId": 14, "wet": true, "count": 20, "seed": 17, "maximumSeconds": 360 }
+  ],
+  "samplingWindowSeconds": 1,
+  "sameEnvironmentReplay": "exact raw SHA-256; no rounding",
+  "crossEnvironmentReplay": "separate physical and discrete equivalence; raw SHA-256 still recorded",
+  "crossEnvironmentTolerances": {
+    "positionM": 0.00001,
+    "velocityMps": 0.00001,
+    "angleRad": 0.00000001,
+    "angularVelocityRadS": 0.000001,
+    "wheelAngularVelocityRadS": 0.0001,
+    "normalizedState": 0.00000001,
+    "accelerationMps2": 0.00001,
+    "progressM": 0.00001,
+    "finishSeconds": 0.00001,
+    "impulseNs": 0.001
+  },
+  "physicalStateIsNeverQuantized": true,
+  "maximumCleanContacts": 0,
+  "maximumCleanOverlaps": 0,
+  "maximumCleanOffTicks": 0,
+  "maximumCleanProjectionJumps": 0,
+  "minimumQualifiedMaintainedPasses": 12,
+  "databaseMigrationsAllowed": false
+}

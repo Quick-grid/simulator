@@ -100,3 +100,8 @@ initAuth();
 initOnline();
 initMenuPages();
 initControlsSettings(keyboardControls.clear);
+
+// Local-only lazy entry: V2 code and controls are absent from production builds.
+if (import.meta.env.DEV && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+  import('./lab/browserV2.js').then(({ initV2Lab }) => initV2Lab());
+}

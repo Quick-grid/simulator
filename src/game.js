@@ -138,7 +138,7 @@ function finishPilotRuns(reason) {
 
 export function integrateOfflineCars() {
   updateAerodynamicWake(state.cars);
-  state.botField = state.cars.some(car => car.brain?.driver === 'gt3')
+  state.botField = state.cars.some(car => car.brain?.driver === 'gt3' || car.physicalRaceState === 'cooldown')
     ? state.cars.map(car => racePosition(car, state.trackPath)) : null;
   try {
     state.cars.forEach(car => car.update());
@@ -180,39 +180,41 @@ export function handleCarCollisions() {
   }
 }
 
-function updateRanks() {
-  let sorted = [...state.cars].sort((a, b) => b.progress - a.progress);
-  sorted.forEach((car, index) => car.rank = index + 1);
+export function updateRanks() {
+  const active = state.cars.filter(car => !car.finished).sort((a, b) => b.progress - a.progress);
+  active.forEach((car, index) => { car.rank = state.finishedCarsOrder.length + index + 1; });
 }
 
-function checkRaceEnd() {
-  if (state.cars.every(c => c.finished) && !state.raceFinished) {
-    if (state.timerInterval) clearInterval(state.timerInterval);
-    state.raceFinished = true;
-    if (mlTelemetry.enabled) mlTelemetry.stop();
-    if (mlTelemetryV3.enabled) mlTelemetryV3.stop();
-    finishPilotRuns('completed');
-    syncRecordToBackend();
-    showVictoryScreen();
+export function closeOfflineRace(timedOut) {
+  if (state.raceFinished) return false;
+  if (timedOut) {
+    updateRanks();
+    const remaining = state.cars.filter(car => !car.finished).sort((a, b) => a.rank - b.rank);
+    state.finishedCarsOrder.push(...remaining);
+  } else if (state.cars.some(car => !car.finished)) {
+    return false;
   }
+  for (const car of state.cars) {
+    car.endPhysicalRace(timedOut);
+    car.finished = true;
+  }
+  state.raceFinished = true;
+  return true;
 }
 
-function finishRaceByTimeout() {
-  if (!state.raceFinished) {
-    state.raceFinished = true;
-    if (mlTelemetry.enabled) mlTelemetry.stop();
-    if (mlTelemetryV3.enabled) mlTelemetryV3.stop();
-    state.cars.forEach(car => {
-      if (!car.finished) {
-        car.finished = true;
-        state.finishedCarsOrder.push(car);
-      }
-    });
-    finishPilotRuns('timeout');
-    syncRecordToBackend();
-    showVictoryScreen();
-  }
+function finishOfflineRace(timedOut) {
+  if (!closeOfflineRace(timedOut)) return false;
+  if (state.timerInterval) clearInterval(state.timerInterval);
+  state.timerInterval = null;
+  if (mlTelemetry.enabled) mlTelemetry.stop();
+  if (mlTelemetryV3.enabled) mlTelemetryV3.stop();
+  finishPilotRuns(timedOut ? 'timeout' : 'completed');
+  syncRecordToBackend();
+  showVictoryScreen();
+  return true;
 }
+
+function finishRaceByTimeout() { finishOfflineRace(true); }
 
 // ========== RESIZE ==========
 export function resizeCanvas() {
@@ -239,6 +241,7 @@ export function clearRecords() {
 }
 
 export function backToMenu() {
+  state.experimentalSession?.dispose();
   cancelAnimationFrame(animationFrameId);
   finishPilotRuns('menu');
   animationFrameId = null;
@@ -298,6 +301,7 @@ export async function restartGame() {
 }
 
 export async function startGame(settings) {
+  state.experimentalSession?.dispose();
   if (state.isRunning || state.racePhase === 'loading') return;
   state.racePhase = 'loading';
   try {
@@ -407,7 +411,7 @@ function gameLoop(now = performance.now(), presentPaused = false) {
   renderStartLights(raceStart, state.isPaused ? state.pausedAt : now);
 
   // Física fixa a 60 Hz: o carro tem a mesma resposta em telas de 60, 120 ou 144 Hz.
-  if (racing && !online) physicsAccumulator += Math.min(100, now - lastFrameTime);
+  if (racing && !online && !state.raceFinished) physicsAccumulator += Math.min(100, now - lastFrameTime);
   lastFrameTime = now;
   let physicsTickTime = now - physicsAccumulator; // Timestamp do início dos ticks acumulados
   while (physicsAccumulator >= PHYSICS_STEP_MS) {
@@ -425,11 +429,12 @@ function gameLoop(now = performance.now(), presentPaused = false) {
     mlTelemetry.update(physicsTickTime, state);
     mlTelemetryV3.update(physicsTickTime, state);
     telemetryPerformance.recordCollector(performance.now() - collectorStart);
+    if (finishOfflineRace(false)) physicsAccumulator = 0;
   }
   if (racing && !online) updateRanks();
 
   const playerCar = state.cars[0];
-  const renderAlpha = physicsAccumulator / PHYSICS_STEP_MS;
+  const renderAlpha = state.raceFinished ? 1 : physicsAccumulator / PHYSICS_STEP_MS;
   const samplePose = car => online ? online.samplePose(car, now) : renderPoses.sample(car, renderAlpha);
   if (!state.isPaused) mainCamera.update(samplePose(playerCar), canvas);
 
@@ -474,7 +479,7 @@ function gameLoop(now = performance.now(), presentPaused = false) {
   }
 
   // Fantasmas e Carros
-  if (state.racePhase === 'racing') drawGhosts(racing);
+  if (state.racePhase === 'racing') drawGhosts(racing && !state.raceFinished);
   state.cars.forEach(car => {
     const pose = samplePose(car);
     if (withinRenderBounds(pose, actorBounds)) car.draw(pose);
@@ -486,7 +491,6 @@ function gameLoop(now = performance.now(), presentPaused = false) {
   // 4. Renderizar Elementos de Tela / HUD Fixos
   drawMinimap(ctx, canvas, state);
   updateHUD();
-  if (racing && !online) checkRaceEnd();
 
   if (!state.isPaused) telemetryPerformance.recordFrame(performance.now() - frameStart, now);
 

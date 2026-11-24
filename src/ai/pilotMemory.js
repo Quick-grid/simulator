@@ -31,14 +31,18 @@ function retain(list, item, limit) {
   if (list.length > limit) list.shift();
 }
 
+export function pilotContext(pilotId, { trackId, condition, difficulty }) {
+  return {
+    pilotId, trackId, carId: 'gt3', condition, difficulty, driverVersion: GT3_DRIVER_VERSION,
+    physicsVersion: TELEMETRY_LINEAGE_VERSIONS.PHYSICS_VERSION,
+    physicsFingerprint: SIMULATION_FINGERPRINT_SHA256,
+    trackGeometryVersion: TELEMETRY_LINEAGE_VERSIONS.TRACK_GEOMETRY_VERSION
+  };
+}
+
 export class PilotRun {
-  constructor(pilotId, { trackId, condition, difficulty }) {
-    this.context = {
-      pilotId, trackId, carId: 'gt3', condition, difficulty, driverVersion: GT3_DRIVER_VERSION,
-      physicsVersion: TELEMETRY_LINEAGE_VERSIONS.PHYSICS_VERSION,
-      physicsFingerprint: SIMULATION_FINGERPRINT_SHA256,
-      trackGeometryVersion: TELEMETRY_LINEAGE_VERSIONS.TRACK_GEOMETRY_VERSION
-    };
+  constructor(pilotId, context) {
+    this.context = pilotContext(pilotId, context);
     this.tick = 0;
     this.lapNumber = 1;
     this.sector = metrics();

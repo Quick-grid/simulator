@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "definedBeforeComparison": true,
+  "physics": "3.4-gt3-power-anchor-preliminary",
+  "maxContactsClean": 0,
+  "maxOverlapsClean": 0,
+  "maxOffTicksClean": 0,
+  "maxProjectionJumpsClean": 0,
+  "maxSoloFinishSeconds": 300,
+  "maxPackDNF": 0,
+  "maxPersistentBlockSeconds": 3,
+  "maxMedianPaceRegressionFraction": 0.10,
+  "maxMinimumProgressRegressionFraction": 0.15,
+  "clearBumperMarginM": 2.8,
+  "positionMustHoldSeconds": 1,
+  "maxExecutionLaneErrorMAtCompletion": 0.5,
+  "renderRatesHz": [30, 60, 144],
+  "controlledPositiveRequiresMaintainedPass": true,
+  "negativeRequiresNoUnsafeAttempt": true,
+  "denseHistoricalPassQuota": null,
+  "cpuGrowthMustBeReported": true,
+  "notes": "Os limites de ritmo avaliam a comparabilidade e exigem justificativa se ultrapassados. O objetivo competitivo fica PARCIAL quando persistir conservadorismo excessivo em corredores comprovados."
+}

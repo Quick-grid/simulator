@@ -120,7 +120,7 @@ export function showVictoryScreen() {
     <div style="font-size:0.85em; margin-bottom:12px; color:#aaa; line-height: 1.5;">
       🏁 <b>${selectedTrackData ? selectedTrackData.name : 'Grande Prêmio'}</b><br>
       📍 ${selectedTrackData ? selectedTrackData.location : ''} | Extensão: ${selectedTrackData ? selectedTrackData.lengthKm : ''}<br>
-      ⏱️ Seu Tempo Total: <b>${player1 && player1.totalRaceTime ? player1.totalRaceTime.toFixed(2) + 's' : 'DNF'}</b>
+      ⏱️ Seu Tempo Total: <b>${player1?.classification === 'checkered' ? player1.totalRaceTime.toFixed(2) + 's' : 'DNF'}</b>
     </div>
   `;
 
@@ -134,7 +134,7 @@ export function showVictoryScreen() {
   } else {
     podiumHTML += finalStandings.map((car, idx) => `
       <div style="color: ${car.color}; font-weight: bold; margin-bottom: 3px;">
-        ${idx + 1}º Lugar: ${escapeHtml(car.name)} ${car.totalRaceTime ? `(${car.totalRaceTime.toFixed(2)}s)` : '(DNF)'}
+        ${idx + 1}º Lugar: ${escapeHtml(car.name)} ${car.classification === 'checkered' ? `(${car.totalRaceTime.toFixed(2)}s)` : '(DNF)'}
       </div>
     `).join('');
   }

@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "asOf": "2026-11-17",
+  "fit": ["porsche-2026-power"],
+  "independentMeasurementSets": [],
+  "sources": [
+    {
+      "id": "fia-257a",
+      "url": "https://www.fia.com/qr/n/20696",
+      "edition": "2026, WMSC 19.10.2026, publication 20.10.2026",
+      "role": "regulatory context",
+      "scope": "Homologation, Balance of Performance, weight, restrictors and ride height. Not a set of universal GT3 model coefficients.",
+      "access": "Public PDF, FIA copyright, all rights reserved. No text or tables redistributed."
+    },
+    {
+      "id": "porsche-2026-power",
+      "url": "https://newsroom.porsche.com/dam/jcr%3A3b5e8287-01fb-481f-9d5c-2add88364f30/250808e_Technical%20Data%20911%20GT3%20R26.pdf",
+      "edition": "911 GT3 R 992 model year 2026, 2025-08-08",
+      "role": "fit peak power only, static context for remaining fields",
+      "peakCrankPowerW": 416000,
+      "baseMassKg": 1265,
+      "wheelbaseM": 2.507,
+      "maxEngineRpm": 9250,
+      "scope": "Approximate manufacturer specification, power and weight subject to BoP. No torque map, peak-power RPM, measured acceleration or coastdown curves.",
+      "access": "Public manufacturer release. Cited specification facts only."
+    },
+    {
+      "id": "bmw-evo",
+      "url": "https://www.bmw-m.com/en/fastlane/motorsport/race-cars/bmw-m4-gt3-evo.html",
+      "edition": "M4 GT3 EVO page accessed 2026-11-17",
+      "role": "independent specification comparison, excluded from fit",
+      "wheelbaseM": 2.917,
+      "scope": "Different homologated chassis and powertrain. Technical specification only.",
+      "access": "Public manufacturer page. No media or data files copied."
+    },
+    {
+      "id": "pirelli-gtwc",
+      "url": "https://www.gt-world-challenge-asia.com/documents/team/1023/P_Book%20-%20GT%20World%20Challenge%20Asia%20V2%202022.pdf",
+      "edition": "GT World Challenge Asia V2, 2022",
+      "role": "static tyre context",
+      "scope": "Distinguishes loaded and rolling radius, with tyre-specific pressure, camber and loading information. No directly comparable combined-slip map established.",
+      "access": "Public technical booklet. No redistribution licence verified."
+    },
+    {
+      "id": "sae-salaani",
+      "url": "https://doi.org/10.4271/2007-01-0816",
+      "edition": "SAE 2007-01-0816",
+      "role": "tyre modelling and experimental validation methodology",
+      "scope": "Flat-track validation of forces and moments under pure and combined slips. No calibration for the virtual GT3 assumed.",
+      "access": "Public abstract and citation. No manuscript or experimental data reused."
+    },
+    {
+      "id": "pacejka-transient",
+      "url": "https://doi.org/10.1080/00423119708969658",
+      "edition": "Pacejka and Besselink, 1997",
+      "role": "force/slip and transient relaxation methodology",
+      "scope": "Published model of steady and transient tyre response. Does not establish parameters for the simulated tyre.",
+      "access": "Bibliographic reference. No implementation reused."
+    },
+    {
+      "id": "iso-methods",
+      "urls": [
+        "https://www.iso.org/standard/81710.html",
+        "https://www.iso.org/standard/54144.html",
+        "https://www.iso.org/standard/64701.html"
+      ],
+      "edition": "ISO 4138:2021, ISO 7401:2011, ISO 19364:2016",
+      "role": "steady-state, transient and independent simulation-validation protocols",
+      "scope": "The laboratory fixtures are inspired by test objectives. Normative conformity requires real vehicle measurements and complete controlled procedures.",
+      "access": "Public summaries. Standards text is copyrighted."
+    },
+    {
+      "id": "tum-github",
+      "url": "https://github.com/TUMFTM/sim_vehicle_dynamics",
+      "edition": "TUM Roborace Vehicle Simulation repository, accessed 2026-11-17",
+      "role": "implementation reference considered, excluded from calibration",
+      "scope": "Research simulation and example models. No measured dataset matching the Quick-grid GT3 configuration established.",
+      "access": "LGPL-3.0 repository. No external implementation or models imported."
+    }
+  ]
+}

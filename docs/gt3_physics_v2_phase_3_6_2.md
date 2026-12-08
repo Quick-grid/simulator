@@ -1,8 +1,8 @@
 # Quick-grid — Fase 3.6.2
 
-Data: 24/11/2026. **Veredito: PARCIAL.** A validação técnica automatizada sustenta experimentos visuais controlados no laboratório. O gate histórico não foi atendido e a condução humana manual não foi registrada. Nenhum critério foi substituído ou aprovado implicitamente.
+Execução técnica: 24/11/2026. Atualização humana: 25/11/2026. **Veredito: PARCIAL no gate histórico; laboratório funcional para experimentos visuais controlados.** A validação técnica automatizada foi complementada pelo retorno humano geral “Tudo OK”. O teste humano foi relatado pelo usuário, sem captura instrumental ou parâmetros individuais de circuito, grid e condição. O gate histórico não foi atendido. Nenhum critério foi substituído ou aprovado implicitamente.
 
-## Preservação e escopo
+## Preservação e escopo da execução de 24/11
 
 Checkout único: `C:\Users\eduardo_lino\Documents\ChatGPT\quick-grid\simulator`. Branch `codex/gt3-physics-v2-phase-3-6`, HEAD `f55fe10f101c0a87b2a935c70045cd9081ca0060`; main permaneceu em `cdf21e8c840c3b9973c7060bd170c1869cc52aa3`. O working tree já continha 13 arquivos rastreados alterados e arquivos não rastreados das fases anteriores. Nada foi staged, commitado, removido ou publicado.
 
@@ -88,11 +88,13 @@ Bots roteirizados/controlados pela IA existente, sem condução humana; todos ch
 
 Os dois hashes coincidiram com a Fase 3.6.1, sem requalificação. Reinício e retorno à V1 após a chegada foram testados em ambas as corridas. A instrumentação não alterou a sequência física final dessas repetições.
 
-### Condução humana — pendente
+### Condução humana — atualização de 25/11
 
-O usuário informou disponibilidade para testar nesta sessão. Foi aberta uma janela dedicada e um observador passivo, sem gerar comandos de condução. A janela permaneceu no menu durante os 15 minutos de observação: **0 segmentos V2 registrados**. Não houve relato posterior de condução manual até o fechamento deste relatório. [manual-observation.json](../../Quick-grid-validation/gt3-phase-3-6-2/manual-observation.json) preserva esse resultado. A disponibilidade declarada não é evidência de direção, fluidez percebida ou diferença seco/molhado.
+Em 24/11, foi aberta uma janela dedicada com observador passivo, sem gerar comandos de condução. A janela permaneceu no menu durante os 15 minutos de observação: **0 segmentos V2 registrados**. O [registro original](../../Quick-grid-validation/gt3-phase-3-6-2/manual-observation.json) permanece congelado; não foi convertido retroativamente em uma sessão humana válida.
 
-Permanecem pendentes: um piloto humano dirigir, frear e reacelerar no seco/molhado, avaliar câmera/HUD/fluidez e confirmar pausa, chegada, reinício e retorno à V1. Os checks automáticos cobrem os mecanismos; a percepção humana não foi aprovada.
+Em 25/11, o usuário informou **“Já testei e vou relatar os resultados”**. Foi solicitado relato sobre circuito/grid/seco-molhado, direção/aceleração/freio, fluidez, HUD/câmera/pausa, colisões/ultrapassagens, chegada/reinício/retorno à V1 e itens não testados. A resposta foi **“Tudo OK”**. Esse retorno constitui avaliação humana geral positiva por autorrelato, distinta dos oito checks automáticos. O [registro literal](../../Quick-grid-validation/gt3-phase-3-6-2-review-2026-11-25/human-feedback.json) preserva pergunta, resposta e limites de interpretação.
+
+Não foram fornecidos parâmetros ou resultados individuais. Portanto, não se atribuem ao relato tempos de volta, latências, ausência medida de incidentes ou confirmação instrumental de Interlagos/10 e Spa/20 no seco/molhado. A nova janela de revisão também ficou no menu, sem comandos automáticos de condução; não capturou o teste humano já realizado. A percepção geral foi positiva; a cobertura manual por configuração continua não especificada.
 
 ## Picos, traces e causalidade
 
@@ -131,11 +133,21 @@ Falhas de bootstrap do runner externo, anteriores ao início dos ensaios, foram 
 ## Decisão e pendências
 
 1. **Gate histórico: NÃO ATENDIDO.** Limite p95 ≤16,7 ms preservado; resultado V2 dez carros 18,20 ms. Não houve arredondamento para produzir aprovação, substituição de RAF por tempo JS ou reescrita de hashes.
-2. **Gate complementar técnico:** ATENDIDO nas janelas da matriz, com funcionalidade automática e corridas completas verificadas; picos isolados e limites da instrumentação permanecem documentados. **Componente humano: PENDENTE.** Não há nova amostra manual de latência ou percepção; não se publica percentil humano com base em eventos sintéticos.
+2. **Gate complementar:** ATENDIDO tecnicamente nas janelas da matriz, com funcionalidade automática e corridas completas verificadas; **avaliação humana geral positiva por relato em 25/11**. Picos isolados e limites da instrumentação permanecem documentados. Não há amostra instrumental do teste humano nem detalhamento por configuração; não se publica percentil humano com base em eventos sintéticos ou no relato geral.
 
-**Proposta:** manter o laboratório disponível para um piloto humano em experimentos locais controlados, condicionado ao registro manual acima, sem promover a V2 à física padrão. Uma eventual alternativa ao gate histórico pode usar diferença de p95 para página vazia ≤0,5 ms, p99 RAF ≤20 ms, caudas/quadros longos e trabalho JS conforme o arquivo de critérios da Fase 3.6.1, junto à aprovação humana. Essa alternativa é **somente proposta**, não foi adotada como substituta e requer aprovação explícita do usuário. Os picos de apresentação ainda exigem investigação nativa se persistirem na condução humana.
+**Decisão proposta sobre o laboratório:** funcional para experimentos visuais locais controlados, apoiado pelos testes técnicos e pelo relato humano positivo. Registrar explicitamente circuito, grid e condição nas próximas sessões para ampliar a cobertura manual por configuração. A V2 continua experimental e não é promovida à física padrão. Uma eventual alternativa ao gate histórico pode usar diferença de p95 para página vazia ≤0,5 ms, p99 RAF ≤20 ms, caudas/quadros longos e trabalho JS conforme o arquivo de critérios da Fase 3.6.1, junto à avaliação humana. Essa alternativa é **somente proposta**, não foi adotada como substituta e requer aprovação explícita do usuário. “Tudo OK” não foi interpretado como autorização para substituir o limite de 16,7 ms. Os picos de apresentação ainda exigem investigação nativa se persistirem.
 
 A correção separada de ritmo dos bots V1 em Interlagos continua fora desta entrega, conforme decisão do usuário. Não iniciados: treinamento V2, redesign, multiplayer V2 ou próxima fase. Não realizados commits, pushes, merges ou deploys.
+
+## Integridade da retomada em 25/11
+
+Checkout inicialmente limpo no commit `335c266e5d3f3111a2230d4154de4645639b45c2`, branch `codex/gt3-physics-v2-phase-3-6`, main ainda em `cdf21e8c840c3b9973c7060bd170c1869cc52aa3`. Esse checkpoint havia sido publicado em 24/11 por autorização específica posterior à entrega técnica; **nenhum novo commit, push, merge ou deploy foi realizado nesta retomada**.
+
+Antes de editar este relatório, foram reconferidos os **324 hashes de fonte e 91 arquivos de evidências** do manifesto de 24/11. O código é o mesmo que passou pelas regressões registradas acima; não foram repetidas as suítes apenas pela atualização documental e pelo relato humano. As medições, traces e resultados da tabela continuam datados de 24/11, sem serem apresentados como novas medições de 25/11.
+
+Novo snapshot verificável dos 324 arquivos, sem outro checkout/worktree: `Quick-grid-validation/gt3-phase-3-6-2-review-2026-11-25/baseline-source.zip`, SHA-256 `f35912213648b66372ee0f6d5ee9b7b9429cf87c8a4cc4595795bc7a0cba590f`. A versão anterior deste relatório permanece tanto no snapshot quanto em `gt3-phase-3-6-2/report-as-delivered.md`; o manifesto histórico não foi reescrito. A única alteração no checkout nesta retomada é este relatório. Física V1/V2, RacePlanner, contratos ML e fingerprints permanecem idênticos ao checkpoint.
+
+O servidor local foi reiniciado e o Chrome visível foi observado. O conector Chrome DevTools encontrou conflito de perfil; a janela de revisão usou um contexto Chrome isolado, sem interferir nas abas pessoais. As evidências desta retomada ficam em `Quick-grid-validation/gt3-phase-3-6-2-review-2026-11-25/`.
 
 ## Acesso e reprodução
 

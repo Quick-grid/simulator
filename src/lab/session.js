@@ -1,6 +1,8 @@
 import { createV2RaceRuntime } from './v2Race.js';
 import { createV2TrackGeometry } from '../physics/v2TrackGeometry.js';
 import { V2_CALIBRATED } from '../physics/v2Calibration.js';
+import { GT3_V2 } from '../physics/v2Parameters.js';
+import { bodyVelocity } from '../physics/v2Vehicle.js';
 import { stableSerialize } from '../ml/lineage/baselineManifest.js';
 
 export const LAB_VERSION = '3.6-browser-lab-2';
@@ -19,23 +21,41 @@ export const sanitizeCommand = value => ({
   brake: Math.max(0,Math.min(1,Number.isFinite(value?.brake)?value.brake:0))
 });
 export function createLabSession({descriptor,entrants,wet=false,laps=1,humanId=null,controlsAt=()=>({}),
-  timeoutSeconds=360*laps, countdownTicks=180, profileClock, stopWhenAllFinished=true, diagnostics=false}={}) {
-  if(!Number.isInteger(laps)||laps<1||laps>5||!Number.isInteger(timeoutSeconds)||timeoutSeconds<1||timeoutSeconds>1800
-    || !Number.isInteger(countdownTicks)||countdownTicks<0||countdownTicks>180) throw Error('Invalid laboratory session');
+  diagnosticId=null,diagnosticControlsAt,experimentEndM=null,
+  timeoutSeconds=360*laps, countdownTicks=180, profileClock, stopWhenAllFinished=true, diagnostics=false, competitive,
+  raceRules, racecraft}={}) {
+  const maxLaps=raceRules?.maxLaps??5, maxCountdown=raceRules?.maxCountdownTicks??180;
+  const finishWindow=raceRules?.finishWindowSeconds??null;
+  if(!Number.isInteger(laps)||laps<1||laps>maxLaps||!Number.isInteger(timeoutSeconds)||timeoutSeconds<1||timeoutSeconds>360*maxLaps
+    || !Number.isInteger(countdownTicks)||countdownTicks<0||countdownTicks>maxCountdown
+    || finishWindow!==null&&(!Number.isInteger(finishWindow)||finishWindow<1)) throw Error('Invalid laboratory session');
   const track=createV2TrackGeometry(descriptor);
   if(humanId && !entrants.some(e=>e.id===humanId)) throw Error('Unknown human pilot');
-  const race=createV2RaceRuntime({track,entrants,wet,laps,calibration:V2_CALIBRATED,profileClock,diagnostics,
-    externalControls:humanId?(id,tick)=>id===humanId?sanitizeCommand(controlsAt(tick)):undefined:undefined});
-  let countdown=countdownTicks, ended=false, disposed=false, ending=null;
+  if(diagnosticId && (humanId||entrants.length!==1||entrants[0].id!==diagnosticId||typeof diagnosticControlsAt!=='function'))throw Error('Invalid diagnostic pilot');
+  if(experimentEndM!==null&&(!diagnosticId||!Number.isFinite(experimentEndM)||experimentEndM<=entrants[0].sM||experimentEndM>=track.lengthM))throw Error('Invalid experiment endpoint');
+  const controlledId=diagnosticId??humanId,controller=diagnosticId?diagnosticControlsAt:controlsAt;
+  const race=createV2RaceRuntime({track,entrants,wet,laps,calibration:V2_CALIBRATED,profileClock,diagnostics,racecraft,competitive:diagnosticId?undefined:competitive,
+    externalControlKind:diagnosticId?'diagnostic':'human',
+    externalControls:controlledId?(id,tick)=>{if(id!==controlledId)return undefined;
+      const p=race.world.pose(id),v=bodyVelocity(p);return sanitizeCommand(controller(tick,{xM:p.xM,yM:p.yM,yawRad:p.yawRad,vxMps:p.vxMps,vyMps:p.vyMps,speedMps:Math.hypot(p.vxMps,p.vyMps),yawRateRadS:p.yawRateRadS,
+        frontFlowRad:Math.atan2(v.latMps+p.yawRateRadS*GT3_V2.cgToFrontM,Math.max(2,Math.abs(v.longMps)))}));}:undefined});
+  let countdown=countdownTicks, ended=false, disposed=false, ending=null, firstFinishTick=null;
   let previous=race.readout(),current=previous;
   return {
     get tick(){return race.world.tick;}, get countdown(){return countdown;}, get ended(){return ended;}, get lengthM(){return track.lengthM;},
+    get remainingAfterFinish(){
+      return firstFinishTick===null?null:Math.max(0,finishWindow-(race.world.tick-firstFinishTick)/60);
+    },
     get profile(){return {ai:{...race.profile},physics:{...race.world.profile},cache:{...race.cacheMetrics}};},
     step() {
       if(disposed||ended)return false;
       if(countdown>0){countdown--;return false;}
       previous=current; race.step(); current=race.readout();
       if(stopWhenAllFinished&&race.finished===entrants.length||race.world.tick>=timeoutSeconds*60){ended=true;ending=race.finished===entrants.length?'completed':'timeout';}
+      if(finishWindow!==null&&race.finished>0&&firstFinishTick===null)firstFinishTick=race.world.tick;
+      if(!ended&&firstFinishTick!==null&&race.world.tick-firstFinishTick>=finishWindow*60){ended=true;ending='checkered-timeout';}
+      if(experimentEndM!==null){const sM=track.project(race.world.pose(diagnosticId)).sM;
+        if(sM>=experimentEndM&&sM<experimentEndM+80){ended=true;ending='experiment';}}
       return true;
     },
     poses(alpha=1) {
@@ -46,13 +66,23 @@ export function createLabSession({descriptor,entrants,wet=false,laps=1,humanId=n
     snapshot() {
       const s=race.snapshot();
       return {...s,version:LAB_VERSION,ending,countdown,
-        results:s.drivers.map(d=>({...d,status:d.finished?'FINISHED':ended?'DNF':'RACING'}))};
+        results:s.drivers.map(d=>({...d,status:d.finished?'FINISHED':ending==='experiment'?'EXPERIMENT_END':ended?'DNF':'RACING'}))};
     },
     async hash() {
       const data=new TextEncoder().encode(stableSerialize(race.hashState()));
       return Array.from(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');
     },
     stateForComparison(){return race.hashState();},
+    telemetry(id=controlledId){return race.telemetry(id);},
+    lapSeconds(id){return race.lapSeconds(id);},
+    racingGuide(){
+      if(!race.racingLine)return null;
+      const {route,racingLine}=race;
+      const line=racingLine.points();
+      const sample=(offset)=>line.filter((_,i)=>i%3===0).map(p=>route.sample(p.sM,offset));
+      return {line,center:sample(0),left:sample(track.leftM),right:sample(-track.rightM),closed:track.closed};
+    },
+    renderableState(){return race.renderableState();},
     dispose(){disposed=true;}
   };
 }

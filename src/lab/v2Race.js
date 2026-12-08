@@ -1,4 +1,6 @@
 import { fixedStepRunner } from '../physics/fixedStep.js';
+import { handlingReadout } from './handlingReadout.js';
+import { planarRenderState } from './renderState.js';
 import { GT3_V2, PHYSICS_TICK_HZ as HZ } from '../physics/v2Parameters.js';
 import { TRACK_MATERIALS } from '../physics/v2TrackGeometry.js';
 import { createV2World } from '../physics/v2World.js';
@@ -9,6 +11,10 @@ import { V2Racecraft, V2_RACECRAFT_VERSION, v2Risk } from '../ai/gt3V2Racecraft.
 import { V2RacecraftOptimized, V2_OPTIMIZED_PLANNER_VERSION } from '../ai/gt3V2RacecraftOptimized.js';
 import { V2PredictionFrame } from '../ai/gt3V2PredictionFrame.js';
 import { selectV2Rivals } from '../ai/gt3V2Relevance.js';
+import { COMPETITIVE_VERSION, STABILIZED_COMPETITIVE_VERSION, accelerateTacticalPilot, competitivePilotStyle, controlCompetitivePilot, createCompetitiveStrategy, needsTacticalControl } from '../ai/gt3V2Competitive.js';
+import { ELITE_QUALIFICATION_VERSION, eliteQualificationFor } from '../ai/gt3V2EliteQualification.js';
+import { preparePackQualification } from '../ai/gt3V2PackQualification.js';
+import { V2_CALIBRATED } from '../physics/v2Calibration.js';
 
 export const V2_RACE_BENCHMARK_VERSION = 1;
 export const BLOCKED_WINDOW_TICKS = 3 * HZ;
@@ -23,8 +29,23 @@ const initialMetrics = () => ({
 const addCount = (object, key) => { object[key] = (object[key] ?? 0) + 1; };
 
 export function createV2RaceRuntime({ track, wet = false, entrants, laps = 1, diagnostics = false, lateralMethod = 'pursuit',
-  profileClock, collectContacts = true, route = prepareV2Route(track, wet), calibration, onDecision, onControl, racecraft = true, externalControls, hashState = () => null }) {
+  profileClock, collectContacts = true, route = prepareV2Route(track, wet), calibration, onDecision, onControl, racecraft = true, externalControls, externalControlKind='human', competitive, hashState = () => null }) {
+  if(!['human','diagnostic'].includes(externalControlKind))throw Error('Unknown external control origin');
   if (!['pursuit', 'stanley'].includes(lateralMethod)) throw new Error('Unknown V2 lateral controller');
+  const { qualification, packQualification, ...settings } = competitive ?? {};
+  const soloElite = qualification && settings.stabilized && (settings.level ?? 'elite') === 'elite'
+    && entrants.length === 1 && !externalControls && calibration === V2_CALIBRATED;
+  const qualified = soloElite ? eliteQualificationFor(track, wet) : null;
+  const qualificationStrategy = qualified
+    ? createCompetitiveStrategy(route, calibration, { level: 'elite', stabilized: true, ...qualified }) : null;
+  const strategy = qualificationStrategy ?? (competitive ? createCompetitiveStrategy(route, calibration ?? GT3_V2, settings) : null);
+  const pack = (packQualification === 'free' || packQualification === 'buffered') && strategy
+    && settings.stabilized && (settings.level ?? 'elite') === 'elite'
+    && entrants.length > 1 && !externalControls && calibration === V2_CALIBRATED
+    ? preparePackQualification(route, calibration, packQualification) : null;
+  const competitiveVersion = qualificationStrategy ? ELITE_QUALIFICATION_VERSION
+    : settings.stabilized ? STABILIZED_COMPETITIVE_VERSION : COMPETITIVE_VERSION;
+  const usePedalReserve = strategy?.settings.stabilized && route.closed;
   const pilots = entrants.map(entrant => {
     if (entrant.paceScale !== undefined && (!Number.isFinite(entrant.paceScale) || entrant.paceScale < 0.5 || entrant.paceScale > 1)) {
       throw new Error('Invalid fixed V2 pilot pace scale');
@@ -39,7 +60,8 @@ export function createV2RaceRuntime({ track, wet = false, entrants, laps = 1, di
     return { ...entrant, initial, planner: new Planner(route, entrant.offsetM ?? 0, calibration), progressM: entrant.sM,
       lastS: entrant.sM, metrics: initialMetrics(), sectors: [], laps: [], gate: 1,
       lapStartedTick: entrant.sM < 0 ? null : 0, sectorStartedTick: entrant.sM < 0 ? null : 0,
-      blocked: 0, log: [], plan: null, odometerM: 0 };
+      blocked: 0, log: [], plan: null, odometerM: 0,
+      ...(strategy && { style: competitivePilotStyle(entrant.pilotId), tacticalUntil: 0 }) };
   }).sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
   const byId = new Map(pilots.map(pilot => [pilot.id, pilot]));
   const contacts = [], finish = [], touched = new Map();
@@ -160,7 +182,7 @@ export function createV2RaceRuntime({ track, wet = false, entrants, laps = 1, di
       if (manual) {
         const unit = (value, min, max) => Math.max(min, Math.min(max, Number.isFinite(value) ? value : 0));
         const action = { steer: unit(manual.steer, -1, 1), throttle: unit(manual.throttle, 0, 1), brake: unit(manual.brake, 0, 1) };
-        pilot.plan = { state: "human", reason: "human", offsetM: ego.dM, speedMps: ego.speedMps, rival: null };
+        pilot.plan = { state: externalControlKind, reason: externalControlKind, offsetM: ego.dM, speedMps: ego.speedMps, rival: null };
         actions.set(pilot.id, action);
         timed("instrumentation", () => writeMetrics(pilot, ego, v2Paces(ego, route), pilot.plan, tick));
         continue;
@@ -168,6 +190,24 @@ export function createV2RaceRuntime({ track, wet = false, entrants, laps = 1, di
       const paces = v2Paces(ego, route);
       paces.trackMps *= ego.paceScale;
       paces.recoveryMps *= ego.paceScale;
+      const canRaceLine = strategy && !needsTacticalControl(ego, field, route, tick, pilot);
+      if (canRaceLine) {
+        const qualifiedLine = pack?.canUse(ego, field, paces.recovery);
+        const freeStrategy = qualifiedLine ? pack.strategy : strategy;
+        const command = timed('control', () => controlCompetitivePilot(ego, route, freeStrategy, pilot.style, paces, ego.paceScale));
+        const plan = { state: 'racing-line', reason: command.reason, offsetM: command.targetOffsetM,
+          speedMps: command.targetSpeed, rival: null };
+        const linePaces = { ...paces, trackMps: command.targetSpeed, recoveryMps: command.targetSpeed };
+        pilot.plan = plan;
+        pilot.displayTargetMps = command.targetSpeed;
+        rivalCounts.set(pilot.id, 0);
+        actions.set(pilot.id, command.action);
+        if (onControl) onControl(structuredClone({ tick, ego, paces: linePaces, plan,
+          action: command.action, rivalCount: 0, progressM: pilot.progressM, lineError: command.lineError,
+          ...(pack && { qualifiedLine }) }));
+        timed('instrumentation', () => writeMetrics(pilot, ego, linePaces, plan, tick));
+        continue;
+      }
       if (ego.finished && (racecraft && racecraft !== 'B'
         || Math.abs(ego.dM - pilot.planner.plan.offsetM) < 0.5 && pilot.planner.plan.state === 'cooldown')) {
         paces.recoveryMps *= 0.84;
@@ -180,7 +220,7 @@ export function createV2RaceRuntime({ track, wet = false, entrants, laps = 1, di
       }) : []);
       rivalCounts.set(pilot.id, rivals.length);
       let plan = pilot.plan;
-      if (tick % V2_PLANNING_TICKS === 0 || !plan || plan.state === "human" || (paces.recovery && plan.state !== 'recover')) {
+      if (tick % V2_PLANNING_TICKS === 0 || !plan || plan.state === externalControlKind || plan.state === 'racing-line' || (paces.recovery && plan.state !== 'recover')) {
         if (prediction) pilot.planner.setFrame(prediction);
         plan = pilot.plan = timed('planner', () => pilot.planner.update(ego, rivals, paces, tick, onDecision));
       }
@@ -199,6 +239,9 @@ export function createV2RaceRuntime({ track, wet = false, entrants, laps = 1, di
       if (mergeMps < Math.min(plan.speedMps, trafficMps, anticipatoryMps)) adjusted.reason = 'merge-braking';
       if (trafficMps < plan.speedMps && plan.reason === 'track') adjusted.reason = 'traffic';
       const action = timed('control', () => controlV2Pilot(ego, route, paces, adjusted, lateralMethod, controlTiming));
+      if (strategy) pilot.displayTargetMps = usePedalReserve
+        ? timed('control', () => accelerateTacticalPilot(action, ego, route, strategy, paces, adjusted, rivals))
+        : Math.min(paces.recoveryMps, adjusted.speedMps);
       if (pilot.hardBrakeTick !== undefined && tick >= pilot.hardBrakeTick) {
         action.throttle = 0;
         action.brake = 1;
@@ -206,7 +249,8 @@ export function createV2RaceRuntime({ track, wet = false, entrants, laps = 1, di
       actions.set(pilot.id, action);
       if (onControl) onControl(structuredClone({ tick, ego, leader, paces, plan: adjusted, action,
         rivalCount: rivals.length, plannedMps: plan.speedMps, followingMps: trafficMps,
-        anticipatoryMps, progressM: pilot.progressM }));
+        anticipatoryMps, progressM: pilot.progressM,
+        ...(usePedalReserve && { effectiveTargetMps: pilot.displayTargetMps }) }));
       timed('instrumentation', () => writeMetrics(pilot, ego, paces, adjusted, tick));
     }
     if (prediction) {
@@ -246,6 +290,7 @@ export function createV2RaceRuntime({ track, wet = false, entrants, laps = 1, di
         raceDistanceM: record?.distanceM ?? pilot.progressM, distanceM: pilot.odometerM, lastProgressM: pilot.progressM,
         statistics: { ...statistics, meanActualMps: speedSumMps / Math.max(1, sampleTicks), meanTargetMps: targetSpeedSumMps / Math.max(1, sampleTicks) },
         laps: pilot.laps, sectors: pilot.sectors, maneuvers: pilot.planner.counts, lastPass: pilot.planner.lastPass,
+        ...(strategy && { style: pilot.style.name }),
         ...(diagnostics && { samples: pilot.log }) };
     });
     const state = pilots.map((pilot, i) => ({ id: pilot.id, physical: poses[i], progressM: pilot.progressM, gate: pilot.gate,
@@ -253,15 +298,25 @@ export function createV2RaceRuntime({ track, wet = false, entrants, laps = 1, di
       ...(racecraft && racecraft !== 'B' && { preferredM: pilot.planner.preferredM }),
       abortUntil: pilot.planner.abortUntil, blocked: pilot.blocked }));
     return structuredClone({ ticks: world.tick, drivers, metrics: world.metrics, hash: hashState({ state, finished }),
+      ...(competitive && { competitive: { version: competitiveVersion, level: competitive.level ?? 'elite',
+        line: strategy ? { kind: strategy.line.kind, estimateS: strategy.line.estimateS, amplitude: strategy.line.amplitude } : null } }),
       ...(diagnostics && { contacts, tacticalEvents: pilots.flatMap(pilot => pilot.planner.events ?? []) }) });
   }
   const clock = fixedStepRunner(step);
   return { step, snapshot, advanceTo: seconds => clock.advanceTo(seconds, () => undefined), world, profile, profileCounts, cacheMetrics, route,
+    racingLine: strategy?.line,
+    lapSeconds(id){const start=byId.get(id)?.lapStartedTick;return start==null?0:(world.tick-start)/HZ;},
+    telemetry(id){const index=pilots.findIndex(p=>p.id===id);if(index<0)throw Error('Unknown handling pilot');
+      return handlingReadout({id,physical:poses[index],forces:previous[id],command:actions.get(id),tick:world.tick,route,parameters:calibration??GT3_V2});},
+    renderableState(){return pilots.map((pilot,i)=>planarRenderState(pilot.id,poses[i]));},
     get observation() { return recent; }, get finished() { return finish.length; },
     hashState() { return structuredClone({ state: pilots.map((pilot, i) => ({ id: pilot.id, physical: poses[i], progressM: pilot.progressM, gate: pilot.gate,
       plan: pilot.plan, commitment: pilot.planner.commitment, holdM: pilot.planner.holdM,
       ...(racecraft && racecraft !== 'B' && { preferredM: pilot.planner.preferredM }),
+      ...(strategy && { tacticalUntil: pilot.tacticalUntil, style: pilot.style.name }),
       abortUntil: pilot.planner.abortUntil, blocked: pilot.blocked })),
+      ...(strategy && { competitive: { version: competitiveVersion, line: strategy.line.version, settings: strategy.settings,
+        ...(pack && { pack: { variant: pack.variant, line: pack.strategy.line.version, settings: pack.strategy.settings } }) } }),
       finished: finish.slice().sort((a,b) => a.crossing-b.crossing || a.id.localeCompare(b.id, 'en')) }); },
     readout() { return pilots.map((pilot,i) => { const p=poses[i], t=previous[pilot.id], a=actions.get(pilot.id);
       return { id:pilot.id, x:p.xM, y:p.yM, angle:p.yawRad, vx:p.vxMps/60, vy:p.vyMps/60,
@@ -270,6 +325,7 @@ export function createV2RaceRuntime({ track, wet = false, entrants, laps = 1, di
         beta:Math.atan2(-p.vxMps*Math.sin(p.yawRad)+p.vyMps*Math.cos(p.yawRad), p.vxMps*Math.cos(p.yawRad)+p.vyMps*Math.sin(p.yawRad)),
         steer:a?.steer ?? 0, brake:a?.brake ?? 0, state:pilot.plan?.state ?? 'grid',
         reason:pilot.plan?.reason ?? 'grid', progressM:pilot.progressM, gate:pilot.gate,
+        ...(strategy && { targetMps: pilot.displayTargetMps ?? 0 }),
         grip:recent[i]?.grip ?? null, rivals:rivalCounts.get(pilot.id) ?? 0, finished:pilot.gate>laps*3 };
     }); } };
 }

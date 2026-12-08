@@ -2,21 +2,13 @@
 
 ## Repository map
 
-| Path | Purpose |
-|---|---|
-| `src/` | Frontend game: physics (`car.js`), AI (`ai.js`), track (`track.js`, `f1Tracks.js`), controls, rendering, UI, multiplayer client (`src/online/`) |
-| `src/ml/lineage/` | ML lineage manifests — `baselineManifest.js` (runtime) and `acceptedBaseline.js` (historical freeze) |
-| `src/ml/telemetry/` | Telemetry collection, schema, upload pipeline |
-| `server/src/` | Express API: auth, routes, DB (pg), WebSocket online server, security middleware |
-| `server/data/` | Persistent JSON: `records.json`, `bot_training.json` |
-| `scripts/` | Test runners, benchmarks, ML3 inventory (`scripts/ml3/`) |
-| `docs/` | Per-feature documentation — see Source of truth below |
-| `public/` | Static assets served by Vite |
-| `dist/` | Vite production build output — do not edit |
+- `src/` is the Vite frontend (physics `car.js`, AI `ai.js`, tracks `track.js`/`f1Tracks.js`, controls, UI, rendering and `online/`). `src/ml/` holds lineage and telemetry.
+- `server/src/` holds the Express/PostgreSQL API, WebSockets and security. `server/data/` persists `records.json` and `bot_training.json`.
+- `scripts/` holds tests, benchmarks and ML3 inventory. `public/` holds assets. `dist/` is generated.
 
 ## Source of truth
 
-Consult these documents only when your task touches the relevant area.
+Open only docs relevant to the task.
 
 | Area | Document |
 |---|---|
@@ -39,8 +31,7 @@ Consult these documents only when your task touches the relevant area.
 - **`SIMULATION_FINGERPRINT_SHA256`** in each manifest must match the stable serialization of its own `BASELINE_MANIFEST`. Changing any constant without updating the SHA breaks `test:ml22:final`.
 - Feature and target arrays in both manifests are order-sensitive — reordering invalidates stored telemetry.
 - No ML phase advances implicitly; each transition requires an explicit task and a passing gate test.
-- `DATABASE_URL` and `INGEST_TOKEN_SECRET` must never appear in source, logs, or commits.
-- TLS and auth middleware in `server/src/security/` must not be weakened to work around connection errors.
+- Keep Physics V1 as the default and V2 experimental until authorized. In the organized workspace, develop in the active simulator checkout and preserve archive and validation evidence. Get explicit authorization for merges, migrations and deploys.
 
 ## Git safety
 
@@ -52,25 +43,19 @@ Consult these documents only when your task touches the relevant area.
 
 ## Security
 
-- Never print, log, or commit `DATABASE_URL`, `INGEST_TOKEN_SECRET`, passwords, tokens, or JWTs.
+- Keep `DATABASE_URL`, `INGEST_TOKEN_SECRET`, passwords, tokens and JWTs out of source, commits, logs and command output.
 - Use placeholders (as shown in `.env.example`) in examples and docs.
 - Do not expose backend secrets through `VITE_` prefixed variables.
 - Do not disable TLS verification to fix connection errors.
-- Do not alter auth or security middleware unless authentication is the explicit scope of the task.
+- Edit auth or middleware in `server/src/security/` only for explicitly scoped authentication work. Preserve TLS and auth enforcement.
 
-## Working method
+## Workflow
 
-1. Identify the minimum set of files needed before opening anything.
-2. Use `rg` / grep searches before opening large files (`f1Tracks.js` is ~235 KB; `benchmark_ml22_browser.js` is ~44 KB).
-3. Do not re-read files already inspected that have not changed.
-4. Prefer small, targeted patches; avoid unsolicited refactors.
-5. Do not implement features outside the stated task scope.
-6. Stop when the task criteria are satisfied.
-7. For repo-wide questions use `rg --stats` or `git diff --name-only`; avoid full-repo reads.
+Use targeted edits and `rg`. Report files, changes, checks and blockers. Keep long sanitized logs in ignored `.harness/logs/` and share the relevant excerpt.
 
 ## Testing strategy
 
-Run the narrowest test first, widen only if needed. Full regression only when: (a) explicitly requested, (b) change is cross-cutting, (c) before integration/release, or (d) a critical invariant was altered.
+Start with the focused check, then run all applicable delivery checks. Run full regression when requested, for cross-cutting changes or critical invariants, and before integration or release.
 
 | Changed area | First test |
 |---|---|
@@ -86,17 +71,3 @@ Run the narrowest test first, widen only if needed. Full regression only when: (
 | Build / frontend integration | `npm run build` |
 
 Full command list is in `package.json` → `scripts`.
-
-## Output discipline
-
-Report only: what changed · files modified · tests run and result · blockers.
-Do not repeat the prompt. Do not narrate the investigation. Summarize logs; do not print them in full.
-
-## Tool output economy
-
-Prefer compact output:
-- `git diff --stat` / `git diff --name-only` over full diffs when only scope is needed.
-- `rg -l` before `rg -n` when just locating files.
-- Targeted line ranges over full file reads for large files.
-
-When a test produces a large log: save it to a temp file and show only the summary or failing tail. Never suppress information needed to diagnose a failure.

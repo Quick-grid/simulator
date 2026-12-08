@@ -14,4 +14,6 @@
 .v2-lab-toolbar span { color:#b8c5da; }
 .v2-lab-technical { position:fixed; right:24px; top:235px; max-width:min(440px,calc(100vw - 48px)); max-height:40vh; overflow:auto; white-space:pre-wrap; padding:12px; color:#b8c5da; background:#111722f2; z-index:59; font:12px/1.5 monospace; pointer-events:none; }
 .v2-lab-active #hud-leaderboard { white-space:pre-line; max-height:38vh; overflow:auto; }
+.v2-quick-race-field select { min-height:44px; }
+.v2-quick-race-field select:focus-visible { outline:2px solid #a1c5ff; outline-offset:3px; }
 @media(max-width:650px) { .v2-lab-toolbar {top:68px;right:10px;max-width:calc(100vw - 48px);} .v2-lab-technical {top:235px;right:10px;} .v2-lab-active #hud-leaderboard {top:245px;max-height:18vh;} }

@@ -91,7 +91,10 @@ window.toggleModeUI = toggleModeUI;
 // ========== INIT ==========
 resizeCanvas();
 populateTrackSelect();
-initPaddock({ tracks: F1_TRACKS, startGame, clearRecords, toggleModeUI });
+let startQuickRaceV2;
+initPaddock({ tracks: F1_TRACKS,
+  startGame: import.meta.env.DEV ? () => startQuickRaceV2?.() ?? startGame() : startGame,
+  clearRecords, toggleModeUI });
 initMenuSelects();
 initRecordsView(F1_TRACKS);
 initSessionControls();
@@ -103,5 +106,5 @@ initControlsSettings(keyboardControls.clear);
 
 // Local-only lazy entry: V2 code and controls are absent from production builds.
 if (import.meta.env.DEV && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
-  import('./lab/browserV2.js').then(({ initV2Lab }) => initV2Lab());
+  import('./lab/browserV2.js').then(({ initV2Lab }) => { startQuickRaceV2 = initV2Lab(); });
 }

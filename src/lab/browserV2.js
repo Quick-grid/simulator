@@ -24,6 +24,10 @@ import { PHYSICS_TICK_HZ } from '../physics/v2Parameters.js';
 import { QUICK_RACE_COUNTDOWN_TICKS, QUICK_RACE_FINISH_WINDOW_SECONDS, V2_SESSION_PHYSICS, quickRaceEntrants, quickRaceResult } from './quickRaceV2.js';
 import { createQuickRaceResults, mountQuickRaceV2Settings } from './quickRaceV2View.js';
 import { V2_OPTIMIZED_PLANNER_VERSION } from '../ai/gt3V2RacecraftOptimized.js';
+import { captureQuickRaceInitial, createQuickRaceReplayStream, quickRaceReplayIdentity, validateQuickRaceReplay } from './quickRaceReplay.js';
+import { loadV2Replay, quickRaceRecordIdentity, saveV2BestLap, saveV2Replay } from './quickRaceStorage.js';
+import { historicalReplayEnvironment } from '../diagnostics/historicalReplayEnvironment.js';
+import { RECALIBRATION_PROBE } from '../diagnostics/recalibrationProbe.js';
 
 export const labAllowed = () => Boolean(import.meta.env.DEV && ['localhost','127.0.0.1','[::1]'].includes(location.hostname));
 const byId=id=>document.getElementById(id);
@@ -36,7 +40,17 @@ const spriteOrigin=Object.freeze({x:0,y:0,angle:0});
 
 export function initV2Lab() {
   if(!labAllowed()||byId('v2-lab-launch'))return;
-  const quickRaceMenu=mountQuickRaceV2Settings();
+  const replayIdentity=async (config,descriptor,entrants,historicalSource)=>{
+    const {browserReplayEnvironment}=await import('./quickRaceReplayEnvironment.js');
+    return quickRaceReplayIdentity({config,descriptor,entrants,
+      ...historicalReplayEnvironment(await browserReplayEnvironment(),historicalSource)});
+  };
+  const quickRaceMenu=mountQuickRaceV2Settings(async id=>{
+    const replay=await loadV2Replay(id);
+    const config=await validateQuickRaceReplay(replay,validated=>
+      replayIdentity(validated,prepareLabCircuit(validated.trackId).descriptor,quickRaceEntrants(validated),replay.initial?.context?.sourceSha256));
+    return ()=>start(config,config,replay);
+  });
   let current=null,starts=0,disposals=0;
   const launch=document.createElement('button');
   launch.id='v2-lab-launch';launch.type='button';launch.className='v2-lab-launch';launch.textContent='Physics V2 — Laboratório';
@@ -72,10 +86,13 @@ export function initV2Lab() {
       corner:byId('v2-lab-experiment').value,entryKmh:Number(byId('v2-lab-entry-speed').value),telemetry:byId('v2-lab-telemetry').checked});dialog.close(); }
     catch(error){setText('v2-lab-error',error.message);}
   });
-  function start(options={},quickRace=null) {
+  function start(options={},quickRace=null,playback=null) {
     const requestedAt=performance.now();
     if(!labAllowed()||state.onlineSession||quickRace&&(state.isRunning||state.racePhase==='loading'))throw Error('A Physics V2 exige uma sessão local offline.');
     const config={trackId:21,wet:false,count:1,human:true,laps:1,seed:17,profiling:false,steeringMode:'precision',corner:'race',entryKmh:70,telemetry:false,botLevel:'legacy',lineOverlay:false,...options};
+    if(config.experimentalProbe&&(config.human||config.diagnostic||!config.profiling||quickRace||playback)) {
+      throw Error('A sonda de recalibração exige uma sessão automatizada de perfil no laboratório.');
+    }
     if(!LAB_STEERING_MODES.includes(config.steeringMode)||!['race','C1','C3','C6'].includes(config.corner))throw Error('Configuração de dirigibilidade inválida.');
     if(config.botLevel!=='legacy'&&!Object.hasOwn(COMPETITIVE_LEVELS,config.botLevel))throw Error('Dificuldade V2 inválida.');
     const steeringVersion = {
@@ -90,6 +107,7 @@ export function initV2Lab() {
     const prepared=config.fixture?{descriptor:config.fixture.descriptor}:prepareLabCircuit(config.trackId);
     const input=createLabInput({steeringMode:config.steeringMode,recordTape:!quickRace}),controller=new AbortController(),signal=controller.signal;
     const handlingSamples=[];let handlingDropped=0,lastHandlingTick=-1;
+    const telemetryCorners=quickRace?.trackId===LAB_TRACKS.Interlagos?Object.entries(INTERLAGOS_HANDLING_CORNERS):null;
     const sampleKeys=['frames','frameWork','render','canvas','hud','ticks'];
     const madeAt=performance.now(),samples={...Object.fromEntries(sampleKeys.map(key=>[key,[]])),longFrames:0,startedAt:madeAt,initMs:0};
     const droppedSamples=Object.fromEntries(sampleKeys.map(key=>[key,0]));
@@ -99,13 +117,31 @@ export function initV2Lab() {
     const grid=quickRace?quickRaceEntrants(quickRace):config.fixture?.entrants??(config.corner==='race'?labGrid(config.count,config.seed):handlingEntrants(config.corner,config.entryKmh,{offsetM:config.diagnostic?diagnosticOffset(config.corner):0}));
     const entrants=competitive&&!quickRace?grid.map((entrant,i)=>({...entrant,pilotId:entrant.pilotId??BOT_CONFIGS[i%BOT_CONFIGS.length].pilotId})):grid;
     if(entrants.length!==config.count)throw Error('Grid de ensaio incompatível.');
+    const replayStream=quickRace&&(playback||options.recordReplay)?createQuickRaceReplayStream(config.count,playback):null;
+    let recordIdentity, replayError=null, replayReady=!playback;
+    const recordLap=async (lapSeconds,valid)=>{
+      if(!valid)return;
+      try {
+        recordIdentity??=quickRaceRecordIdentity(quickRace,prepared.descriptor);
+        if(await saveV2BestLap(await recordIdentity,{lapSeconds,valid})&&!signal.aborted) {
+          setText('quick-race-v2-lap-status',`Recorde V2 salvo · ${lapSeconds.toFixed(3)} s`);
+        }
+      } catch {
+        if(!signal.aborted)setText('quick-race-v2-lap-status','Não foi possível salvar o recorde local.');
+      }
+    };
     const session=createLabSession({...prepared,entrants,wet:config.wet,laps:config.laps,
-      humanId:config.human?'01':null,controlsAt:(tick,context)=>input.at(tick,{...context,wet:config.wet}),
+      humanId:config.human?'01':null,controlsAt:(tick,context)=>playback?replayStream.human(tick):
+        replayStream?replayStream.human(tick,input.at(tick,{...context,wet:config.wet})):input.at(tick,{...context,wet:config.wet}),
+      onCommand:replayStream?.command,onHumanLap:quickRace&&!playback?recordLap:undefined,
       ...(quickRace&&{countdownTicks:QUICK_RACE_COUNTDOWN_TICKS,
         racecraft:quickRace.planner===V2_OPTIMIZED_PLANNER_VERSION,
         raceRules:{maxLaps:MAX_LAPS,maxCountdownTicks:QUICK_RACE_COUNTDOWN_TICKS,finishWindowSeconds:QUICK_RACE_FINISH_WINDOW_SECONDS}}),
       ...(config.diagnostic?{diagnosticId:'01',diagnosticControlsAt:createDiagnosticDriver(createV2TrackGeometry(prepared.descriptor),{corner:config.corner,targetKmh:config.entryKmh,wet:config.wet}),experimentEndM:INTERLAGOS_HANDLING_CORNERS[config.corner].endM}:{}),
-      profileClock:config.profiling?()=>performance.now():undefined,competitive});
+      profileClock:config.profiling?()=>performance.now():undefined,competitive,timingRevision:config.timingRevision,
+      calibration:config.experimentalProbe?RECALIBRATION_PROBE.calibration:undefined});
+    const replayInitial=replayStream&&!playback?captureQuickRaceInitial(session,replayIdentity(quickRace,prepared.descriptor,entrants))
+      .catch(error=>{replayError=error;}):null;
     const guide=config.lineOverlay?session.racingGuide():null;
     const overlay=guide?createRacingLineOverlay(guide):null;
     const focusIndex=config.human?1:0;
@@ -135,8 +171,10 @@ export function initV2Lab() {
     const tech=document.createElement('pre');tech.id='v2-lab-technical';tech.className='v2-lab-technical';tech.hidden=!config.profiling;tech.setAttribute('aria-label','Diagnóstico físico');
     document.body.append(toolbar,tech);
     if(quickRace){
-      toolbar.querySelector('strong').textContent='Physics V2 — Corrida rápida';
+      toolbar.querySelector('strong').textContent=playback?'Physics V2 — Replay':'Physics V2 — Corrida rápida';
       setText('v2-lab-exit','Voltar à V1');
+      const status=document.createElement('span');status.id='quick-race-v2-lap-status';status.setAttribute('role','status');
+      toolbar.querySelector('.v2-actions').before(status);
     }
     if(config.telemetry){const download=document.createElement('button');download.id='v2-lab-export';download.textContent='Exportar telemetria local';
       toolbar.querySelector('.v2-actions').append(download);download.addEventListener('click',()=>{
@@ -151,20 +189,36 @@ export function initV2Lab() {
         color:human?'#ff2222':bot.color,isBot:!human};
     });
     cars.forEach(getCarSprite);
-    const restart=()=>start(config,quickRace);
+    const restart=()=>start(config,quickRace,playback);
     const exit=()=>{dispose();backToMenu();if(quickRace)quickRaceMenu.restoreV1();else launch.focus();};
     const exportResult=()=>quickRaceResult({config:quickRace,descriptor:prepared.descriptor,entrants,
       snapshot:session.snapshot(),stateHash:session.hash()});
+    const persistReplay=replayStream&&!playback?async ()=>{
+      await replayInitial;
+      if(replayError)throw replayError;
+      await saveV2Replay(await replayStream.finish(await exportResult(),replayInitial,quickRace));
+    }:null;
     const results=quickRace?createQuickRaceResults({signal,names:new Map(cars.map(car=>[car.id,car.name])),
-      restart,exit,exportResult}):null;
+      restart,exit,exportResult,persistReplay,playback}):null;
     let raf=null,disposed=false,lastFrame=null,lastHud=-Infinity,snapshot=session.snapshot(),techEnabled=config.profiling||config.telemetry||Boolean(overlay);
     tech.hidden=!techEnabled;
     const record=(key,value)=>{const array=samples[key];array.push(value);if(array.length>3600){array.shift();droppedSamples[key]++;}};
     const measure=(array,fn)=>{const begun=performance.now();const value=fn();record(sampleKeys.find(key=>samples[key]===array),performance.now()-begun);return value;};
-    function physicalTick(){const advanced=measure(samples.ticks,()=>session.step());
+    function physicalTick(){
+      if(playback&&(replayError||replayStream.error))return;
+      const advanced=measure(samples.ticks,()=>session.step());
+      if(advanced&&replayStream){
+        replayStream.checkpoint(session);
+        if(playback&&session.tick>=playback.result.ticks&&!session.ended)replayError=Error('O replay não terminou no tick esperado.');
+      }
       if(advanced&&passage)passage.sample(session.telemetry());
       if(config.telemetry&&(config.human||config.diagnostic)&&session.tick>0&&session.tick%6===0&&session.tick!==lastHandlingTick){lastHandlingTick=session.tick;
-        const sample={...session.telemetry(),keyboard:config.human?input.latest:null,inputOrigin};if(handlingSamples.length<12000)handlingSamples.push(sample);else handlingDropped++;
+        const data=session.telemetry();
+        const corner=telemetryCorners?.find(([,range])=>data.sM>=range.startM&&data.sM<=range.endM)?.[0];
+        const sample={...data,keyboard:config.human?input.latest:null,inputOrigin,...(telemetryCorners&&{corner:corner??null})};
+        if(!telemetryCorners||corner){
+          if(handlingSamples.length<12000)handlingSamples.push(sample);else handlingDropped++;
+        }
       }
     }
     const clock=createLabClock(physicalTick,{onPause:reason=>{
@@ -179,7 +233,7 @@ export function initV2Lab() {
         session.tick/PHYSICS_TICK_HZ*1000);
       const finishTime=session.remainingAfterFinish;
       setText('v2-lab-status',session.ended?(snapshot.ending==='experiment'?'Ensaio encerrado — consulte as velocidades medidas':snapshot.ending.endsWith('timeout')?'Encerrada por tempo — veja DNF na classificação':'Bandeirada — corrida encerrada'):
-        remaining?`Largada em ${Math.ceil(remaining)}…`:finishTime!==null?`Bandeirada · ${Math.ceil(finishTime)} s para concluir`:car.finished?'Bandeirada — controle automático pós-chegada':config.diagnostic?'Bot de diagnóstico · curva isolada':config.human?'Teclado · câmbio automático':'Bots autônomos');
+        remaining?`Largada em ${Math.ceil(remaining)}…`:playback?'Replay · comandos gravados':finishTime!==null?`Bandeirada · ${Math.ceil(finishTime)} s para concluir`:car.finished?'Bandeirada — controle automático pós-chegada':config.diagnostic?'Bot de diagnóstico · curva isolada':config.human?'Teclado · câmbio automático':'Bots autônomos');
       setText('top-pos',`POS: ${driver.position}º / ${config.count}`);setText('top-lap',`VOLTA: ${Math.min(config.laps,1+Math.floor(Math.max(0,car.progressM)/sessionLength))} / ${config.laps}`);
       const lapSeconds=quickRace?session.lapSeconds(car.id):session.tick/60-driver.laps.reduce((sum,seconds)=>sum+seconds,0);
       setText('top-time',`${(driver.finished?driver.finishSeconds:lapSeconds).toFixed(2)} s`);setText('player-name',cars[0].name);setText('speed-val',Math.round(car.kmh));
@@ -238,17 +292,22 @@ export function initV2Lab() {
     function finishPresentation(){
       setText('v2-lab-pause','Encerrada');
       byId('v2-lab-pause').disabled=true;
-      results?.show(snapshot);
+      results?.show(snapshot,playback?()=>exportResult().then(result=>replayStream.finish(result)):null);
+    }
+    function stopDivergentReplay(){
+      const error=replayError??replayStream?.error;
+      if(!playback||!error)return false;
+      pause();setText('v2-lab-status',error.message);byId('v2-lab-pause').disabled=true;return true;
     }
     function renderFrame(now) {
       raf=null;if(disposed)return;
       if(lastFrame!==null){const dt=now-lastFrame;record('frames',dt);if(dt>50)samples.longFrames++;}lastFrame=now;
-      const {alpha}=clock.frame(now);if(clock.paused)return;
+      const {alpha}=clock.frame(now);if(clock.paused||stopDivergentReplay())return;
       const poses=present(now,alpha);
       if(!session.ended&&!disposed)raf=requestAnimationFrame(frame);else {hud(now,poses);finishPresentation();}
     }
     function pause(){clock.pause('manual');}
-    function resume(){if(disposed||session.ended||document.hidden)return;input.clear();clock.resume();lastFrame=null;setText('v2-lab-pause','Pausar');cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);}
+    function resume(){if(disposed||!replayReady||session.ended||document.hidden||stopDivergentReplay())return;input.clear();clock.resume();lastFrame=null;setText('v2-lab-pause','Pausar');cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);}
     function dispose(){if(disposed)return;disposed=true;controller.abort();clock.dispose();session.dispose();input.clear();cancelAnimationFrame(raf);raf=null;toolbar.remove();tech.remove();
       results?.dispose();if(quickRace)renderStartLights({phase:'idle',lights:0});
       for(const n of savedHud){byId(n.id).textContent=n.text;byId(n.id).style.cssText=n.style;}
@@ -257,7 +316,7 @@ export function initV2Lab() {
     window.addEventListener('keydown',e=>{if(e.target.closest?.('input,select,textarea,dialog'))return;
       if(e.code==='Escape'){e.preventDefault();clock.paused?resume():pause();}
       else if(e.code==='KeyR'&&!e.repeat){e.preventDefault();restart();}
-      else if(!clock.paused&&!session.ended)input.down(e);},{signal});
+      else if(!playback&&!clock.paused&&!session.ended)input.down(e);},{signal});
     window.addEventListener('keyup',e=>input.up(e),{signal});window.addEventListener('blur',()=>clock.pause('blur'),{signal});
     document.addEventListener('visibilitychange',()=>{if(document.hidden)clock.pause('hidden');},{signal});
     document.addEventListener('freeze',()=>clock.pause('frozen'),{signal});
@@ -272,9 +331,9 @@ export function initV2Lab() {
       handlingTelemetry:()=>structuredClone({schema:'gt3-v2-human-handling-session/1',physics:V2_SESSION_PHYSICS,steeringVersion:config.human?steeringVersion:null,inputOrigin,passage:passage?.read(),humanV3:false,supportsTraining:false,config,samples:handlingSamples,droppedSamples:handlingDropped}),
       renderableState:()=>session.renderableState(),
       // Local deterministic integration harness, excluded from FPS measurements.
-      advanceForTest(ticks){if(disposed||!Number.isInteger(ticks)||ticks<0||ticks>108000)throw Error('Invalid harness advance');
+      advanceForTest(ticks){if(disposed||!replayReady||!Number.isInteger(ticks)||ticks<0||ticks>108000)throw Error('Invalid harness advance');
         pause();for(let i=0;i<ticks&&!session.ended;i++)physicalTick();const poses=present(performance.now());hud(performance.now(),poses);
-        if(session.ended)finishPresentation();return session.snapshot();},
+        if(!stopDivergentReplay()&&session.ended)finishPresentation();return session.snapshot();},
       stats:()=>({initMs:samples.initMs,frames:samples.frames.length,fpsMedian:1000/percentile(samples.frames,.5),fpsMinimum:1000/Math.max(1,...samples.frames),
         p50:percentile(samples.frames,.5),p95:percentile(samples.frames,.95),p99:percentile(samples.frames,.99),longFrames:samples.longFrames,
         frameWorkP95:percentile(samples.frameWork,.95),renderP95:percentile(samples.render,.95),canvasP95:percentile(samples.canvas,.95),hudP95:percentile(samples.hud,.95),tickP95:percentile(samples.ticks,.95),
@@ -285,13 +344,22 @@ export function initV2Lab() {
       // frame just to obtain timing totals. Returned groups are copied.
       get profile(){return session.profile;},
       get paused(){return clock.paused;},get tick(){return session.tick;},get poses(){return session.poses();}};
-    state.experimentalSession=current;starts++;canvas.focus({preventScroll:true});raf=requestAnimationFrame(frame);return current;
+    state.experimentalSession=current;starts++;canvas.focus({preventScroll:true});
+    if(playback){
+      setText('v2-lab-status','Verificando estado inicial…');byId('v2-lab-pause').disabled=true;
+      session.hash().then(hash=>{
+        if(disposed)return;
+        if(hash!==playback.initial.rawHash)throw Error('O estado inicial do replay é incompatível.');
+        replayReady=true;byId('v2-lab-pause').disabled=false;resume();
+      }).catch(error=>{if(!disposed){replayError=error;stopDivergentReplay();}});
+    }else raf=requestAnimationFrame(frame);
+    return current;
   }
   // Local-only inspection surface: no position setters, persistence or upload.
   window.__quickGridV2Lab={start,get current(){return current;},get lifecycle(){return {starts,disposals,active:Number(Boolean(current))};}};
   return ()=>{
     if(!quickRaceMenu.selected())return;
     const config=quickRaceMenu.read();
-    return start(config,config);
+    return start({...config,...quickRaceMenu.options()},config);
   };
 }

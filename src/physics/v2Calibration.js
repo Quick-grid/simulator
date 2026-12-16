@@ -42,7 +42,11 @@ export function peakCrankPower(parameters) {
 const supported = {
   torqueScale: [0.5, 1.5], dragAreaM2: [0.4, 1.6], downforceAreaM2: [0.5, 3],
   brakeTorqueNm: [4_000, 12_000], frontBrakeShare: [0.48, 0.72], engineBrakeNm: [0, 144],
-  dryMuLong: [0.7, 2], dryMuLateral: [0.7, 2], lateralRelaxationLengthM: [0.1, 1]
+  dryMuLong: [0.7, 2], dryMuLateral: [0.7, 2], lateralRelaxationLengthM: [0.1, 1],
+  frontLateralStiffnessScale: [0.8, 1.2], rearLateralStiffnessScale: [0.8, 1.25],
+  rearLateralShapeC: [1.2, 1.5], frontRollShare: [0.48, 0.60],
+  frontAeroShare: [0.40, 0.46], loadExponent: [0.83, 0.95],
+  tcSlip: [0.078, 0.112], steeringResponseS: [0.075, 0.13]
 };
 const configurations = new WeakSet();
 export function createV2Calibration(overrides) {
@@ -51,10 +55,21 @@ export function createV2Calibration(overrides) {
       throw new Error(`Unsupported V2 calibration parameter ${key}`);
     }
   }
-  const { torqueScale = 1, ...parameters } = overrides;
+  const { torqueScale = 1, frontLateralStiffnessScale, rearLateralStiffnessScale, rearLateralShapeC, ...parameters } = overrides;
   const torqueCurve = torqueScale === 1 ? GT3_V2.torqueCurve
     : Object.freeze(GT3_V2.torqueCurve.map(([rpm, torqueNm]) => Object.freeze([rpm, torqueNm * torqueScale])));
-  const configuration = Object.freeze({ ...GT3_V2, ...parameters, torqueCurve });
+  const shape = GT3_V2.lateralShape;
+  const configuration = Object.freeze({ ...GT3_V2, ...parameters, torqueCurve,
+    ...(frontLateralStiffnessScale !== undefined && {
+      frontLateralShape: Object.freeze({ ...shape, b: shape.b * frontLateralStiffnessScale })
+    }),
+    ...((rearLateralStiffnessScale !== undefined || rearLateralShapeC !== undefined) && {
+      rearLateralShape: Object.freeze({
+        ...shape, b: shape.b * (rearLateralStiffnessScale ?? 1) * shape.c / (rearLateralShapeC ?? shape.c),
+        c: rearLateralShapeC ?? shape.c
+      })
+    })
+  });
   configurations.add(configuration);
   return configuration;
 }

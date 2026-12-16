@@ -9,7 +9,9 @@ import { CONTACT_EVENT_VERSION } from '../src/physics/v2Contacts.js';
 import { GT3_V2, PHYSICS_TICK_HZ, PHYSICS_V2_VERSION, V2_SUBSTEPS } from '../src/physics/v2Parameters.js';
 import { V2_CALIBRATION_ID, V2_CALIBRATED, assertV2Calibration } from '../src/physics/v2Calibration.js';
 import { createV2Vehicle, stepV2, v2WheelLocations, resolveV2StaticContact } from '../src/physics/v2Vehicle.js';
+import { RECALIBRATION_PROBE } from '../src/diagnostics/recalibrationProbe.js';
 import { canonicalHash, trainingEnvironment } from './gt3_training_store.js';
+import { historicalV2PhysicsFingerprint } from './gt3_v2_physics_fingerprint.js';
 import { seededRandom } from './benchmark_gt3_bots.js';
 import { MONZA_ID, monzaTrack, projectOnTrack, surfaceAt } from './gt3_physics_track.js';
 
@@ -115,8 +117,10 @@ export async function physicsTrainingContext(physics = PHYSICS_V1, { substeps, w
   const track = monzaTrack();
   const geometry = { id: MONZA_ID, widthM: track.widthM, points: track.path.map(({ x, y, z, segmentLength }) => [x, y, z ?? 0, segmentLength]) };
   const version = calibration === undefined ? PHYSICS_V2_VERSION
-    : calibration === V2_CALIBRATED ? V2_CALIBRATION_ID : '3.4-gt3-sensitivity';
-  const physicsFingerprint = canonicalHash({ version, parameters: calibration ?? GT3_V2, source });
+    : calibration === V2_CALIBRATED ? V2_CALIBRATION_ID
+      : calibration === RECALIBRATION_PROBE.calibration ? RECALIBRATION_PROBE.id : '3.4-gt3-sensitivity';
+  const computedFingerprint = canonicalHash({ version, parameters: calibration ?? GT3_V2, source });
+  const physicsFingerprint = historicalV2PhysicsFingerprint(computedFingerprint);
   const environment = {
     physics, physicsVersion: version, physicsFingerprint,
     trackGeometryFingerprint: canonicalHash(worldGeometry ?? geometry),

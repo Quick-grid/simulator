@@ -67,7 +67,7 @@ function powertrain(state, throttle, slips, tc, dt, parameters) {
     }
   }
   const rpm = Math.max(p.idleRpm, Math.abs(rearOmega) * ratio * rpmPerRadS);
-  const cut = tc && throttle > 0 ? clamp(1 - p.tcGain * Math.max(0, slips[2] - p.tcSlip, slips[3] - p.tcSlip), 0.07, 1) : 1;
+  const cut = tc && throttle > 0 ? clamp(1 - p.tcGain * Math.max(0, slips[2] - parameters.tcSlip, slips[3] - parameters.tcSlip), 0.07, 1) : 1;
   const limiter = clamp((p.limiterRpm - rpm) / 400, 0, 1);
   const drive = throttle * engineTorqueAtRpm(rpm, parameters) * limiter * cut;
   const clutch = clamp(Math.abs(rearOmega) * p.wheelRadiusM / 4, 0, 1);
@@ -108,7 +108,7 @@ function substep(state, controls, surfaces, wet, aids, dt, observe, worldContact
   const aero = aerodynamicForces(speed, parameters);
   const loads = normalLoads(state.accelLongMps2, state.accelLatMps2, aero.downforceN, parameters);
   const steerError = controls.steer * p.maxSteerRad - state.steerRad;
-  state.steerRad += clamp(steerError * response(dt, p.steeringResponseS), -p.steerRateRadS * dt, p.steerRateRadS * dt);
+  state.steerRad += clamp(steerError * response(dt, parameters.steeringResponseS), -p.steerRateRadS * dt, p.steerRateRadS * dt);
   state.brakePressure += (controls.brake - state.brakePressure) * response(dt, p.brakeResponseS);
   const motion = wheels.map(wheel => wheelMotion(wheel, state.steerRad, state, body));
   const slips = motion.map(({ u }, i) => ratioAt(u, state.wheelRadS[i]));
@@ -129,7 +129,8 @@ function substep(state, controls, surfaces, wet, aids, dt, observe, worldContact
     state.lateralSlip[i] = relaxLateralSlip(state.lateralSlip[i], geometricSlip, u, dt, parameters);
     const relaxedSlipAngleRad = Math.atan(state.lateralSlip[i]);
     const surface = surfaces[i];
-    const tire = tireForces({ slipRatio, slipAngleRad: relaxedSlipAngleRad, normalLoadN: loads[i], surface, wet }, parameters);
+    const lateralShape = wheel.front ? parameters.frontLateralShape : parameters.rearLateralShape;
+    const tire = tireForces({ slipRatio, slipAngleRad: relaxedSlipAngleRad, normalLoadN: loads[i], surface, wet }, parameters, lateralShape);
     const leverLong = wheel.x * s - wheel.y * c;
     const leverLat = wheel.x * c + wheel.y * s;
     const longN = stableForce(tire.longN, longitudinalSlipMps, leverLong, p.wheelRadiusM ** 2 / p.wheelInertiaKgM2, dt);

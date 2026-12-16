@@ -1,5 +1,99 @@
 # Estado do projeto
 
+## Fase 4.1.0 — pneus, aderência combinada e split-µ da V3
+
+Reproduzidos exatamente os quatro ensaios originais de aceleração em curva e frenagem assimétrica. A saturação traseira precedeu a deriva molhada. No split-µ, o momento de guinada por força longitudinal assimétrica precedeu a rotação e o bloqueio medido após o contato. A sonda `4.1.0-grip-reserve-probe-1` reduziu os picos dos episódios-alvo molhados, mas deixou o carro a 32,90 km/h ao fim da janela de parada e introduziu uma rotação em curva seca reservada. Sonda rejeitada. Fingerprint `4fdd7de78cee9be6d2e7ae2212d9fb5c3753191f8d3e1d933b6ecc6914a8862c`.
+
+**V3_TIRE_MODEL_VALIDATION=PARTIAL**, **V3_COMBINED_GRIP=FAIL**, **V3_CORNER_ACCELERATION=FAIL**, **V3_SPLIT_MU_BRAKING=FAIL**, **V3_NUMERICAL_VALIDATION=PASS**, **V3_RUNTIME_DETERMINISM=PASS**, **V3_CROSS_RUNTIME_DETERMINISM=NOT_REQUIRED**, **V3_PHYSICAL_VALIDATION=PARTIAL**, **V3_HUMAN_ACCEPTANCE=NOT_TESTED**, **V3_PRODUCTION_READY=FALSE**, **READY_FOR_PROMOTION_REVIEW=NO**, **DEFAULT_PHYSICS=V1**.
+
+Validação final de 502 execuções, 37.200 pontos de força, sete testes V3 e repetição exata das 170 simulações da fundação. O p95 offline com dez carros foi 0,419 ms no original e 0,457 ms com a sonda. Gate de RAF integrado pendente. As regressões históricas passaram, incluindo 126 testes V2, 327 checkpoints, captura humana exata e build idêntico.
+
+Relatórios em `docs/gt3_physics_v3_phase_4_1_0.md`, `docs/gt3_physics_v3_tire_dynamics.md`, `docs/gt3_physics_v3_combined_grip_validation.md` e `docs/gt3_physics_v3_split_mu_validation.md`. Evidências em `.harness/logs/phase-4-1-0/`. A recomendação para a fase 4.2 é isolar pressão de freio por roda e controle de torque em ensaios separados, incluindo distância de parada e reserva lateral no critério.
+
+## Fase 4.0.0 — fundação experimental da Physics V3
+
+O ADR aprovou um núcleo independente de quatro rodas com contato implícito dissipativo, calibração preliminar própria e resolução padrão de quatro subpassos a 60 Hz. A revisão `4.0.0-planar-passive-1` tem fingerprint `3180c68b2b4fc62454613099e274ee903f86d8915726e4de6c84bee893bfd762`. A V3 está restrita ao harness e à verificação em página Chrome isolada. O digest do estado repetiu exatamente dentro de cada ambiente, com diferença entre Node e Chrome.
+
+**V2_RECOVERY=INCOMPLETE**, **V3_ARCHITECTURE_DECISION=APPROVED**, **V3_EXPERIMENTAL_CORE=IMPLEMENTED**, **V3_NUMERICAL_VALIDATION=PASS**, **V3_PHYSICAL_VALIDATION=PRELIMINARY**, **V3_HUMAN_ACCEPTANCE=NOT_TESTED**, **V3_PRODUCTION_READY=FALSE**, **READY_FOR_PROMOTION_REVIEW=NO**, **DEFAULT_PHYSICS=V1**.
+
+Foram executadas 170 simulações e passaram quatro testes próprios da V3. O RMS médio de posição contra 32 subpassos caiu de 7,05 cm a quatro subpassos para 1,00 cm a dezesseis. O custo offline p95 com consulta de superfície foi 0,113 ms por tick em dez carros. A V3 ainda perde controle sob aceleração em curva e frenagem assimétrica molhadas. O gate integrado de RAF aguarda candidata. Passaram as regressões históricas e o build ficou idêntico à 3.9.9.
+
+Entregáveis em `docs/gt3_physics_v3_phase_4_0_0.md`, `docs/gt3_physics_v3_architecture.md`, `docs/gt3_physics_v3_mathematical_model.md` e `docs/gt3_physics_v3_validation_plan.md`. Evidências em `.harness/logs/phase-4-0-0/`. Próxima investigação proposta no relatório, com foco em frenagem assimétrica e aceleração em curva molhada.
+
+## Fase 3.9.9 — estabilidade numérica e interação de superfícies
+
+Reproduzidos 10,541 m de diferença final entre 32 e 64 subpassos no incidente B e 0,139 m com asfalto uniforme. Uniformizar apenas a aderência longitudinal reduziu a diferença para 0,151 m. A mesma sequência de materiais prescrita preservou 9,638 m de divergência. Prescrever e conferir as duas reduções de marcha em todas as resoluções deixou 13,420 m de diferença. A causa é parcial e envolve o acoplamento da aderência longitudinal variável à dinâmica discreta.
+
+**SURFACE_INTERACTION_ANALYSIS=COMPLETE**, **NUMERICAL_ROOT_CAUSE=PARTIAL**, **NUMERICAL_CONVERGENCE=FAIL**, **NUMERICAL_CORRECTION=REJECTED**, **HUMAN_DRIVING_RECOVERY=INCOMPLETE**, **GT3_EXTERNAL_CALIBRATION=PRELIMINARY**, **HUMAN_ACCEPTANCE=FAIL_PENDING_RETEST**, **READY_FOR_PROMOTION_REVIEW=NO**, **V2_DEFAULT=FALSE**.
+
+O ponto médio previsto aumentou o RMS médio de 0,10925 m para 0,11092 m a oito subpassos e ficou restrito ao harness. RAF p95 de 16,8 ms nos três ensaios históricos e no agregado experimental, acima de 16,7 ms. As regressões históricas, a captura humana exata, os contratos e o build idêntico à 3.9.8 passaram. A V1 segue como padrão. Nenhuma candidata humana foi disponibilizada.
+
+Relatórios em `docs/gt3_physics_v2_phase_3_9_9.md`, `docs/gt3_physics_v2_numerical_convergence.md` e `docs/gt3_physics_v2_surface_interaction_analysis.md`. Evidências em `.harness/logs/phase-3-9-9/`. Uma próxima etapa deve isolar o acoplamento de slip longitudinal, controles e transmissão em uma transição controlada, com coincidência dos eventos em tempo físico.
+
+## Fase 3.9.8 — auditoria estrutural da Physics V2
+
+O modelo de quatro rodas foi auditado em forças, momentos, carga, passividade, resposta transitória e resolução temporal. O episódio B variou 10,54 m entre 32 e 64 subpassos nas superfícies da pista e 0,14 m com asfalto uniforme. O protótipo `3.9.8-passive-lateral-reversal` eliminou a supressão de força durante a reversão, sem reduzir a mediana da deriva nos incidentes secos. Reprovou também no limite de saídas de um cenário independente. Permanece restrito ao harness, com fingerprint `6190d01aca9a49024ed9862b72d34e4266b60166a863543c14e6aabe92260b29`.
+
+**PHYSICS_ARCHITECTURE_AUDIT=COMPLETE**, **STRUCTURAL_LIMITATION=IDENTIFIED**, **EXPERIMENTAL_MODEL=REJECTED**, **GT3_EXTERNAL_CALIBRATION=PRELIMINARY**, **HUMAN_DRIVING_RECOVERY=INCOMPLETE**, **HUMAN_ACCEPTANCE=FAIL_PENDING_RETEST**, **READY_FOR_PROMOTION_REVIEW=NO**, **V2_DEFAULT=FALSE**.
+
+Passaram 126 testes V2, 98 ensaios históricos, oito fitas de teclado, oito cenários solo, 327 checkpoints, 40 benchmarks V1, captura humana exata, replays, cronometragem, persistência, rollback, contratos, multiplayer e build idêntico à 3.9.7. RAF p95 histórico de 18,2 ms em três janelas, acima de 16,7 ms. A página vazia e o protótipo também marcaram 18,2 ms. O [DEV local](http://127.0.0.1:5192/#race) oferece V1 e V2 histórica.
+
+Entregáveis em `docs/gt3_physics_v2_phase_3_9_8.md`, `docs/gt3_physics_v2_architecture_audit.md` e `docs/gt3_physics_v2_model_comparison.md`. Evidências em `.harness/logs/phase-3-9-8/`. O próximo ensaio deve separar aderência e rolamento na transição de zebra de B e alinhar a ativação dos caps de força e a transferência de carga ao primeiro desvio entre resoluções.
+
+## Fase 3.9.7 — recalibração experimental GT3
+
+Foram comparadas 16 alterações isoladas e seis combinações com a captura humana, controle em malha fechada e ensaios de envelope. Nenhuma cumpriu os critérios. O limiar de TC de 0,078 baixou o pico de deriva de 30,51° para 29,70° e os ticks fora de 32 para 29 no episódio C, sem reduzir a mediana seca. A revisão `3.9.7-gt3-tc-078` tem identidade e fingerprint próprios, uso restrito a ensaios automatizados e V2 histórica preservada. A captura humana original reproduziu exatamente 7.538 ticks e 1.256 amostras. A cronometragem finita preservou a física.
+
+**EXPERIMENTAL_HANDLING_QUALIFICATION=FAIL**, **HUMAN_DRIVING_RECOVERY=INCOMPLETE**, **HUMAN_ACCEPTANCE=FAIL_PENDING_RETEST**, **GT3_EXTERNAL_CALIBRATION=PRELIMINARY**, **READY_FOR_PROMOTION_REVIEW=NO**, **V2_DEFAULT=FALSE**.
+
+O novo RAF p95 da V2 histórica foi 16,8 ms em três janelas válidas, acima do gate de 16,7 ms. O [DEV local](http://127.0.0.1:5192/#race) oferece a V1 e a V2 histórica. Relatório e gráficos em `docs/gt3_physics_v2_phase_3_9_7.md`, evidências em `.harness/logs/phase-3-9-7/`. O próximo ensaio deve medir a defasagem de força lateral por eixo com alívio de acelerador, carga e contraesterço e repetir a qualificação em cenário independente.
+
+Passaram 126 testes V2, quatro testes novos, 98 ensaios históricos e 98 experimentais, oito fitas de teclado, oito cenários solo, 327 checkpoints, 40 benchmarks V1, replays, cronometragem, persistência, recordes, rollback, contratos, multiplayer e isolamento de produção. O build é byte a byte igual ao da fase 3.9.6.
+
+## Fase 3.9.6 — reprodução humana e cronometragem
+
+Captura humana de Interlagos seco recebida e verificada pelo SHA-256 `d7462d507c03097ba7fd7b61aa3d39a347bbe03e5bdc8206cce1b419893c4c66`. Replay exato no Chrome com 7.538 ticks e 1.256 amostras. A política histórica registrou chegada a mais de 69 m do centro com volta inválida. A revisão `finite-timing-gates/1` no treino solo DEV conserva o estado físico e impede essa chegada. A dinâmica 3.9.5 foi preservada. Há referências externas verificadas de potência e tempo de volta. A qualificação dinâmica do carro e a aceitação humana seguem pendentes.
+
+**HUMAN_SESSION_CAPTURE=AVAILABLE**, **HUMAN_INCIDENT_REPRODUCTION=PASS**, **INCIDENT_ROOT_CAUSE=PARTIALLY_IDENTIFIED**, **TRACK_LIMIT_VALIDATION=PASS**, **GT3_EXTERNAL_CALIBRATION=PRELIMINARY**, **HUMAN_DRIVING_RECOVERY=INCOMPLETE**, **HUMAN_ACCEPTANCE=FAIL_PENDING_RETEST**, **READY_FOR_PROMOTION_REVIEW=NO**, **V2_DEFAULT=FALSE**.
+
+Os 126 testes Node V2, os 98 ensaios controlados, as oito fitas de teclado e os 327 checkpoints de pelotão foram verificados. Passaram também os 40 benchmarks V1, as oito voltas solo, a matriz de navegador, a persistência após reload e o build idêntico. As repetições de interface com relógio controlado estão registradas no relatório. O gate canônico RAF registrou 33,3 ms para um limite de 16,7 ms e continua bloqueando a promoção. Relatórios em `docs/gt3_physics_v2_phase_3_9_6.md` e `docs/gt3_physics_v2_external_calibration_references.md`. Evidências em `.harness/logs/phase-3-9-6/`. O próximo teste humano usa **Physics V2 — Laboratório → Iniciar solo com captura** na [candidata DEV](http://127.0.0.1:5192/#race), mantendo a opção de cronometragem da 3.9.6.
+
+## Fase 3.9.5 — aderência e estabilidade dinâmica
+
+15/12/2026. Checkout ativo `simulator/`, branch `codex/gt3-physics-v2-phase-3-9-0`, HEAD `08f12dddcbeb0284d483cc7a605276c28d48c608`. Objetivo de caracterizar a perda de aderência relatada e coletar a primeira perda de controle em uma tentativa humana. A saturação traseira e a contribuição do freio-motor foram reproduzidas em uma perturbação forte no seco. A intervenção isolada no harness não resolveu o molhado e aumentou o desvio lateral no seco. A dinâmica e as revisões históricas foram preservadas.
+
+**VEHICLE_GRIP_RECOVERY=INCOMPLETE**, **HUMAN_INCIDENT_CAPTURE=READY**, **HUMAN_ACCEPTANCE=FAIL_PENDING_RETEST**, **READY_FOR_PROMOTION_REVIEW=NO**, **V2_DEFAULT=FALSE**. A captura opt-in do laboratório exporta tentativas interrompidas e verifica a reprodução exata com o mesmo Chrome/Windows e as mesmas fontes. A validação reproduziu 142 ticks e 23 amostras físicas após recarregar. Ainda falta uma captura de condução humana.
+
+Passaram 122 testes V2, oito ensaios de teclado, a matriz A–L de 98 execuções, oito voltas solo, checkpoints das quatro políticas, 40 benchmarks V1, replays históricos, persistência, recordes, rollback, matriz de navegador, contratos, lineage, multiplayer e build idêntico. O RAF p95 canônico foi de 16,8 ms para o limite de 16,7 ms. Evidências em `.harness/logs/phase-3-9-5/` e no relatório `docs/gt3_physics_v2_phase_3_9_5.md`.
+
+O próximo dado é a primeira perda de controle em ritmo habitual no [DEV local](http://127.0.0.1:5192/), em **Corrida rápida → Physics V2 — Laboratório → Iniciar solo com captura**. Ao retomar, confira o Git e a evidência antes de avaliar uma revisão da física.
+
+## Fase 3.9.4 — recuperação da dirigibilidade humana
+
+15/12/2026. A avaliação humana inicial reprovou a V2. O avaliador não conseguiu completar uma volta. Recordes e replays foram classificados tecnicamente como `NOT_TESTED` nessa avaliação. A observação literal e os resultados originais estão em `docs/gt3_physics_v2_human_acceptance_initial.md`.
+
+Passaram os 122 testes V2, oito novas sessões de teclado, oito voltas solo, os checkpoints das quatro políticas de pelotão, 40 benchmarks V1, replays históricos, persistência, recordes, rollback, contratos, lineage, multiplayer e build. O RAF p95 canônico ficou em 16,9 ms, acima do limite de 16,7 ms. A V2 freia ao segurar S após parar, enquanto a V1 permite recuar. A sessão humana original não fornece dados suficientes para atribuir a reprovação a essa diferença. O código produtivo foi preservado.
+
+**HUMAN_DRIVING_RECOVERY=INCOMPLETE**, **HUMAN_ACCEPTANCE_CURRENT=PENDING_RETEST**, **READY_FOR_PROMOTION_REVIEW=NO** e **V2_DEFAULT=FALSE**. A candidata local continua em [127.0.0.1:5192](http://127.0.0.1:5192/). Ao retomar, confira o checkout e use o roteiro do relatório `docs/gt3_physics_v2_phase_3_9_4.md` para caracterizar a primeira perda de controle em Interlagos seco. Evidências em `.harness/logs/phase-3-9-4/`.
+
+## Fase 3.9.3 — qualificação final de performance
+
+10/12/2026. A candidata local está disponível em [127.0.0.1:5192](http://127.0.0.1:5192/). O gate canônico falhou com RAF p95 de **18,2 ms** contra **16,7 ms**, em 18 janelas válidas. A página vazia ficou em 18,1 ms e os grids V1/V2 entre 18,1 e 18,2 ms. **PERFORMANCE_BLOCKED_NATIVE_FRAME_PACING** identifica a cadência observada como bloqueio, com causa nativa específica em aberto. Código produtivo preservado.
+
+Passaram 122 testes V2, oito voltas solo, 93 checkpoints de cada política estabilizada, buffered e free, 48 de B, 40 benchmarks V1, replays históricos, persistência após reload, recordes, rollback, multiplayer e produção. O build gerou os seis arquivos históricos com SHA-256 idêntico. **REGRESSION=PASS**, **DETERMINISM=PASS**, **HUMAN_ACCEPTANCE=PENDING**, **READY_FOR_PROMOTION_REVIEW=NO** e **V2_DEFAULT=FALSE**.
+
+Relatório em `docs/gt3_physics_v2_phase_3_9_3.md`. Evidências em `.harness/logs/phase-3-9-3/`. Ao retomar, conferir o checkout ativo e colher a decisão humana. A próxima confirmação de performance depende de um ambiente físico autorizado e conserva o protocolo e o limite atuais.
+
+## Fase 3.9.2 — persistência local e revisão da promoção
+
+10/12/2026. Especificação recebida integralmente. Checkout `simulator/` na branch `codex/gt3-physics-v2-phase-3-9-0`, HEAD `08f12dddcbeb0284d483cc7a605276c28d48c608`. Snapshot da 3.9.1 verificado com 360 entradas idênticas. Evidências desta fase em `.harness/logs/phase-3-9-2/`.
+
+Recordes de voltas válidas e replays determinísticos usam IndexedDB local da candidata. O Chrome reproduziu 35.331 ticks, dez checkpoints e o resultado final após recarregar a página. Passaram 122 testes Node V2 (119 existentes e três de persistência), oito solos, 93 checkpoints por política de pelotão, 40 benchmarks V1, replays históricos, GT3, controles, multiplayer, ML e lineage. O Chrome validou 24 combinações, seis alternâncias, rollback, determinismo e isolamento da produção. Os seis arquivos do build repetiram os hashes históricos.
+
+A última matriz de apresentação teve 24 janelas válidas. RAF p95 de 16,8 ms no cenário histórico e nas candidatas de 10/20 carros. Página vazia com p95 de 17,0 ms. **PERFORMANCE_DIAGNOSIS=PARTIAL**, **RAF_HISTORICAL_GATE=FAIL**, **HUMAN_ACCEPTANCE=PENDING**, **READY_FOR_PROMOTION_REVIEW=NO**, **V2_DEFAULT=FALSE**, **NEXT_PHASE=NOT_STARTED**.
+
+O relatório é `docs/gt3_physics_v2_phase_3_9_2.md`. Para retomar, conferir o Git e o relatório no mesmo checkout. A avaliação humana pode usar as seis combinações de Interlagos no servidor de desenvolvimento, com Precisão 3.7.1 e telemetria opcional. A rodada de investigação de apresentação está encerrada. Multiplayer e produção seguem V1.
+
 ## Checkpoint para o GitHub — 08/12/2026
 
 As alterações acumuladas do checkout `simulator/` até a fase 3.9.1 formam o checkpoint da branch `codex/gt3-physics-v2-phase-3-9-0`, com destino a `origin`. A matriz de navegador agora espera a interface de corrida V1 ficar visível antes de voltar ao paddock.

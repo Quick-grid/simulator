@@ -32,12 +32,12 @@ export function relaxLateralSlip(previous, geometric, speedMps, dt, p = GT3_V2) 
   return previous - (geometric - previous) * Math.expm1(-distanceM / p.lateralRelaxationLengthM);
 }
 
-export function tireForces({ slipRatio, slipAngleRad, normalLoadN, surface = 'TARMAC', wet = false }, p = GT3_V2) {
+export function tireForces({ slipRatio, slipAngleRad, normalLoadN, surface = 'TARMAC', wet = false }, p = GT3_V2, lateralShape = p.lateralShape) {
   const effectiveLoad = p.referenceWheelLoadN * (Math.max(0, normalLoadN) / p.referenceWheelLoadN) ** p.loadExponent;
   const material = typeof surface === 'string' ? SURFACES[surface] : surface;
   const grip = effectiveLoad * material.frictionScale * (wet ? material.wetScale ?? p.wetFrictionScale : 1);
   const normalizedLong = magic(slipRatio, p.longitudinalShape);
-  const normalizedLat = magic(slipAngleRad, p.lateralShape);
+  const normalizedLat = magic(slipAngleRad, lateralShape);
   const demandUtilization = Math.hypot(normalizedLong, normalizedLat);
   const utilization = Math.max(1, demandUtilization);
   return {

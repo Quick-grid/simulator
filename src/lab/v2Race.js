@@ -15,6 +15,7 @@ import { COMPETITIVE_VERSION, STABILIZED_COMPETITIVE_VERSION, accelerateTactical
 import { ELITE_QUALIFICATION_VERSION, eliteQualificationFor } from '../ai/gt3V2EliteQualification.js';
 import { preparePackQualification } from '../ai/gt3V2PackQualification.js';
 import { V2_CALIBRATED } from '../physics/v2Calibration.js';
+import { createTimingGate, FINITE_TIMING_GATES, forwardTimingPassage } from './timingGates.js';
 
 export const V2_RACE_BENCHMARK_VERSION = 1;
 export const BLOCKED_WINDOW_TICKS = 3 * HZ;
@@ -29,9 +30,12 @@ const initialMetrics = () => ({
 const addCount = (object, key) => { object[key] = (object[key] ?? 0) + 1; };
 
 export function createV2RaceRuntime({ track, wet = false, entrants, laps = 1, diagnostics = false, lateralMethod = 'pursuit',
-  profileClock, collectContacts = true, route = prepareV2Route(track, wet), calibration, onDecision, onControl, racecraft = true, externalControls, externalControlKind='human', competitive, hashState = () => null }) {
+  profileClock, collectContacts = true, route = prepareV2Route(track, wet), calibration, onDecision, onControl, onCommand,
+  observeLapId, onLap, racecraft = true, externalControls, externalControlKind='human', competitive, hashState = () => null, timingRevision }) {
   if(!['human','diagnostic'].includes(externalControlKind))throw Error('Unknown external control origin');
   if (!['pursuit', 'stanley'].includes(lateralMethod)) throw new Error('Unknown V2 lateral controller');
+  if (timingRevision !== undefined && timingRevision !== FINITE_TIMING_GATES) throw Error('Unknown V2 timing revision');
+  const timingGates = timingRevision && [0, route.lengthM / 3, 2 * route.lengthM / 3].map(sM => createTimingGate(route, sM));
   const { qualification, packQualification, ...settings } = competitive ?? {};
   const soloElite = qualification && settings.stabilized && (settings.level ?? 'elite') === 'elite'
     && entrants.length === 1 && !externalControls && calibration === V2_CALIBRATED;
@@ -106,17 +110,50 @@ export function createV2RaceRuntime({ track, wet = false, entrants, laps = 1, di
   for (const barrier of track.barriers) bodies.set(barrier.id, barrierCollider(barrier));
   const actions = new Map();
   const rivalCounts = new Map();
+  const controlsFor = onCommand ? id => {
+    const action = actions.get(id);
+    onCommand(id, action.steer, action.throttle, action.brake);
+    return action;
+  } : id => actions.get(id);
+  let lapValid = true, lapIncidents = 0;
   let recent = [];
 
-  function updateTrack(pilot, sM, speedMps, tick) {
+  function observeLap(pilot, previousLapStart, tick) {
+    const { offTicks, boundaryTicks, projectionJumps, contacts } = pilot.metrics;
+    const incidents = offTicks + boundaryTicks + projectionJumps + contacts;
+    const { lateralM } = pilot.projection;
+    const cleanTick = incidents === lapIncidents && lateralM >= -track.rightM && lateralM <= track.leftM
+      && previous[pilot.id].surfaces.every(surface => surface === 'TARMAC' || surface === 'KERB');
+    lapIncidents = incidents;
+    lapValid &&= cleanTick;
+    // A crossing within a tick conservatively attributes an incident to both laps.
+    if (pilot.lapStartedTick !== previousLapStart) {
+      if (previousLapStart !== null) {
+        onLap(pilot.laps.at(-1), lapValid, tick);
+      }
+      lapValid = cleanTick;
+    }
+  }
+
+  function updateTrack(pilot, sM, speedMps, tick, before, after) {
     const travel = progressGap(route, pilot.lastS, sM);
     const earlier = pilot.progressM;
     if (Math.abs(travel) <= Math.max(3, speedMps / HZ * 2.6)) pilot.progressM += travel;
     else pilot.metrics.projectionJumps++;
     pilot.lastS = sM;
     const sector = route.lengthM / 3;
-    while (pilot.gate <= laps * 3 && pilot.progressM >= pilot.gate * sector) {
-      const crossing = tick - 1 + (pilot.gate * sector - earlier) / (pilot.progressM - earlier);
+    if (timingGates && pilot.lapStartedTick === null) {
+      const start = forwardTimingPassage(timingGates[0], before, after, sM);
+      if (start === null) return;
+      pilot.lapStartedTick = tick - 1 + start;
+      pilot.sectorStartedTick = pilot.lapStartedTick;
+    }
+    while (pilot.gate <= laps * 3 && (timingGates || pilot.progressM >= pilot.gate * sector)) {
+      const fraction = timingGates
+        ? forwardTimingPassage(timingGates[pilot.gate % 3], before, after, sM)
+        : (pilot.gate * sector - earlier) / (pilot.progressM - earlier);
+      if (fraction === null) break;
+      const crossing = tick - 1 + fraction;
       if (pilot.sectorStartedTick !== null) pilot.sectors.push((crossing - pilot.sectorStartedTick) / HZ);
       pilot.sectorStartedTick = crossing;
       if (pilot.gate % 3 === 0 && pilot.lapStartedTick !== null) {
@@ -125,6 +162,7 @@ export function createV2RaceRuntime({ track, wet = false, entrants, laps = 1, di
       }
       pilot.gate++;
       if (pilot.gate > laps * 3) finish.push({ id: pilot.id, crossing, distanceM: laps * route.lengthM });
+      if (timingGates) break;
     }
     if (pilot.lapStartedTick === null && earlier < 0 && pilot.progressM >= 0) {
       pilot.lapStartedTick = tick - 1 - earlier / (pilot.progressM - earlier);
@@ -258,8 +296,8 @@ export function createV2RaceRuntime({ track, wet = false, entrants, laps = 1, di
       cacheMetrics.misses += prediction.misses;
       cacheMetrics.frames++;
     }
-    const xys = poses.map(({ xM, yM }) => [xM, yM]);
-    previous = world.step(id => actions.get(id));
+    const xys = poses.map(({ xM, yM }) => ({ xM, yM }));
+    previous = world.step(controlsFor);
     if (touched.size) timed('instrumentation', () => {
       for (const [a, b] of touched.values()) {
         const residual = Math.max(0, -contactGap(bodies.get(a), bodies.get(b)));
@@ -272,9 +310,11 @@ export function createV2RaceRuntime({ track, wet = false, entrants, laps = 1, di
     });
     for (const [i, pilot] of pilots.entries()) {
       const car = poses[i];
-      pilot.odometerM += Math.hypot(car.xM - xys[i][0], car.yM - xys[i][1]);
+      pilot.odometerM += Math.hypot(car.xM - xys[i].xM, car.yM - xys[i].yM);
       pilot.projection = track.project(car);
-      updateTrack(pilot, pilot.projection.sM, Math.hypot(car.vxMps, car.vyMps), tick + 1);
+      const gate = pilot.gate, lapStart = pilot.lapStartedTick;
+      updateTrack(pilot, pilot.projection.sM, Math.hypot(car.vxMps, car.vyMps), tick + 1, xys[i], car);
+      if (onLap && pilot.id === observeLapId && gate <= laps * 3) observeLap(pilot, lapStart, tick + 1);
     }
     recent = field;
   }

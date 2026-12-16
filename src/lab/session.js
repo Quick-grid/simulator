@@ -23,7 +23,7 @@ export const sanitizeCommand = value => ({
 export function createLabSession({descriptor,entrants,wet=false,laps=1,humanId=null,controlsAt=()=>({}),
   diagnosticId=null,diagnosticControlsAt,experimentEndM=null,
   timeoutSeconds=360*laps, countdownTicks=180, profileClock, stopWhenAllFinished=true, diagnostics=false, competitive,
-  raceRules, racecraft}={}) {
+  raceRules, racecraft, onCommand, onHumanLap, timingRevision, calibration=V2_CALIBRATED}={}) {
   const maxLaps=raceRules?.maxLaps??5, maxCountdown=raceRules?.maxCountdownTicks??180;
   const finishWindow=raceRules?.finishWindowSeconds??null;
   if(!Number.isInteger(laps)||laps<1||laps>maxLaps||!Number.isInteger(timeoutSeconds)||timeoutSeconds<1||timeoutSeconds>360*maxLaps
@@ -34,7 +34,8 @@ export function createLabSession({descriptor,entrants,wet=false,laps=1,humanId=n
   if(diagnosticId && (humanId||entrants.length!==1||entrants[0].id!==diagnosticId||typeof diagnosticControlsAt!=='function'))throw Error('Invalid diagnostic pilot');
   if(experimentEndM!==null&&(!diagnosticId||!Number.isFinite(experimentEndM)||experimentEndM<=entrants[0].sM||experimentEndM>=track.lengthM))throw Error('Invalid experiment endpoint');
   const controlledId=diagnosticId??humanId,controller=diagnosticId?diagnosticControlsAt:controlsAt;
-  const race=createV2RaceRuntime({track,entrants,wet,laps,calibration:V2_CALIBRATED,profileClock,diagnostics,racecraft,competitive:diagnosticId?undefined:competitive,
+  const race=createV2RaceRuntime({track,entrants,wet,laps,calibration,profileClock,diagnostics,racecraft,competitive:diagnosticId?undefined:competitive,
+    onCommand, observeLapId:humanId, onLap:onHumanLap, timingRevision,
     externalControlKind:diagnosticId?'diagnostic':'human',
     externalControls:controlledId?(id,tick)=>{if(id!==controlledId)return undefined;
       const p=race.world.pose(id),v=bodyVelocity(p);return sanitizeCommand(controller(tick,{xM:p.xM,yM:p.yM,yawRad:p.yawRad,vxMps:p.vxMps,vyMps:p.vyMps,speedMps:Math.hypot(p.vxMps,p.vyMps),yawRateRadS:p.yawRateRadS,

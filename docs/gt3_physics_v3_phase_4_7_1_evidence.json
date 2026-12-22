@@ -1,0 +1,1312 @@
+{
+  "phase": "4.7.1",
+  "date": "2026-12-22",
+  "scope": "Partial. Historical controls and isolated foundation only. Integrated V3 unavailable.",
+  "status": {
+    "V3_RAF_ENVIRONMENT_CAUSE": "PARTIAL",
+    "V3_RAF_GATE": "FAIL",
+    "V3_HUMAN_LIKE_INPUT_VALIDATION": "BLOCKED",
+    "V3_REALTIME_SOLO": "BLOCKED",
+    "V3_REALTIME_MULTIPLAYER": "BLOCKED",
+    "V3_TWO_PLAYER_AUTOMATED_TEST": "BLOCKED",
+    "V3_TWO_PHYSICAL_COMPUTERS": "NOT_TESTED",
+    "V3_PRIVATE_ACCESS": "BLOCKED",
+    "V3_MULTIPLAYER_SECURITY": "BLOCKED",
+    "V3_TELEMETRY": "PASS",
+    "V3_REPLAY": "PASS",
+    "V3_BRAKE_QUALIFICATION": "FAIL",
+    "V3_AI_OPPONENTS": "FAIL_EXCLUDED",
+    "V3_HUMAN_ACCEPTANCE": "NOT_TESTED",
+    "V3_LEVEL_A": "PASS",
+    "V3_LEVEL_B": "BLOCKED",
+    "V3_LEVEL_C": "NOT_AUTHORIZED",
+    "READY_FOR_SOLO_HUMAN_TEST": "NO",
+    "READY_FOR_TWO_PLAYER_HUMAN_TEST": "NO",
+    "READY_FOR_PROMOTION_REVIEW": "NO",
+    "DEFAULT_PHYSICS": "V1"
+  },
+  "historicalOnly": [
+    "V3_TELEMETRY",
+    "V3_REPLAY",
+    "V3_BRAKE_QUALIFICATION",
+    "V3_AI_OPPONENTS",
+    "V3_LEVEL_A",
+    "V3_RAF_GATE"
+  ],
+  "previousReport": {
+    "source": ".harness/logs/phase-4-7-1/previous-report.txt",
+    "branch": "codex/gt3-physics-v3-phase-4-2-0",
+    "head": "61a82bd",
+    "rafP95Ms": {
+      "empty": 17.08,
+      "solo": 16.92,
+      "p1": 16.78,
+      "p2": 16.78
+    },
+    "twoPlayerControlledClock": "PASS",
+    "stateMismatches": 0,
+    "telemetryReverified": false,
+    "replayReverified": false,
+    "securityReverified": false,
+    "unavailable": [
+      "original 7538-tick capture",
+      "Senna",
+      "Verstappen",
+      "original raw campaigns"
+    ]
+  },
+  "priorManifest": {
+    "expected": "c219d970c517d93caa19a237b8889c3daeaefcd51f91f1c4118fc58869ae519c",
+    "observed": null,
+    "verified": false,
+    "reason": "File absent",
+    "missing": [
+      ".harness/logs/v3-completion/continuity.json",
+      "docs/gt3_physics_v3_completion_plan.md",
+      "docs/gt3_physics_v3_subsystem_qualification.md",
+      "docs/gt3_physics_v3_integrated_validation.md",
+      "docs/gt3_physics_v3_multiplayer_architecture.md",
+      "docs/gt3_physics_v3_multiplayer_validation.md",
+      "docs/gt3_physics_v3_performance_final.md",
+      "docs/gt3_physics_v3_test_coverage.md",
+      "docs/gt3_physics_v3_human_acceptance_guide.md",
+      "docs/gt3_physics_v3_release_readiness.md",
+      "docs/gt3_physics_v3_final_evidence.json"
+    ]
+  },
+  "git": {
+    "initial": "unborn master, empty",
+    "branch": "codex/gt3-physics-v3-phase-4-1-0",
+    "head": "643156c9f79281a1811e0a690c22eacae108622b",
+    "committed": false,
+    "remoteWrites": false,
+    "autocrlf": false
+  },
+  "host": {
+    "os": {
+      "Caption": "Microsoft Windows 10 Home",
+      "Version": "10.0.19045",
+      "BuildNumber": "19045",
+      "TotalVisibleMemorySize": 16731528
+    },
+    "cpu": {
+      "Name": "Intel(R) Core(TM) i7-2600 CPU @ 3.40GHz",
+      "NumberOfCores": 4,
+      "NumberOfLogicalProcessors": 8
+    },
+    "gpu": [
+      {
+        "Name": "NVIDIA GeForce GT 730",
+        "DriverVersion": "23.21.13.9135",
+        "CurrentRefreshRate": 59,
+        "CurrentHorizontalResolution": 1600,
+        "CurrentVerticalResolution": 900
+      }
+    ],
+    "power": "GUID do Esquema de Energia: 381b4222-f694-41f0-9685-ff5bb260df2e  (Equilibrado)",
+    "dwm": [
+      {
+        "ProcessName": "dwm",
+        "SessionId": 1,
+        "CPU": null
+      }
+    ],
+    "listening5237": 0,
+    "firewall": [
+      {
+        "Name": "Domain",
+        "Enabled": 1,
+        "DefaultInboundAction": 0
+      },
+      {
+        "Name": "Private",
+        "Enabled": 1,
+        "DefaultInboundAction": 0
+      },
+      {
+        "Name": "Public",
+        "Enabled": 1,
+        "DefaultInboundAction": 0
+      }
+    ]
+  },
+  "browser": {
+    "chrome": "159.0.8154.113",
+    "devices": [
+      {
+        "vendorId": 4318,
+        "deviceId": 3842,
+        "subSysId": 4318,
+        "revision": 161,
+        "vendorString": "",
+        "deviceString": "NVIDIA GeForce GT 730",
+        "driverVendor": "NVIDIA",
+        "driverVersion": "23.21.13.9135"
+      },
+      {
+        "vendorId": 5140,
+        "deviceId": 140,
+        "subSysId": 0,
+        "revision": 0,
+        "vendorString": "",
+        "deviceString": "Microsoft Basic Render Driver",
+        "driverVendor": "Microsoft",
+        "driverVersion": "10.0.19041.5794"
+      }
+    ],
+    "featureStatus": {
+      "2d_canvas": "enabled",
+      "direct_rendering_display_compositor": "disabled_off_ok",
+      "gpu_compositing": "enabled",
+      "multiple_raster_threads": "enabled_on",
+      "opengl": "enabled_on",
+      "rasterization": "enabled",
+      "skia_graphite": "unavailable_off",
+      "trees_in_viz": "disabled_off",
+      "video_decode": "enabled",
+      "video_encode": "unavailable_off",
+      "webgl": "enabled",
+      "webgpu": "enabled",
+      "webnn": "disabled_off"
+    },
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GT 730 (0x00000F02) Direct3D11 vs_5_0 ps_5_0, D3D11-23.21.13.9135)",
+    "backend": "(gl=egl-angle,angle=d3d11)",
+    "display": "ANGLE_D3D11"
+  },
+  "dwmHz": 59.978,
+  "rafGateMs": 16.7,
+  "controls": {
+    "empty": {
+      "windows": [
+        [
+          "run2/1-empty-1",
+          16.800000000000182,
+          16.90000000000009,
+          null
+        ],
+        [
+          "run2/2-empty-1",
+          16.800000000000182,
+          16.80000000000109,
+          null
+        ],
+        [
+          "run3/3-empty-1",
+          16.799999999999727,
+          16.80000000000109,
+          null
+        ]
+      ],
+      "raf": {
+        "n": 1802,
+        "p50": 16.699999999999818,
+        "p95": 16.800000000000182,
+        "p99": 16.80000000000109,
+        "max": 16.90000000000009
+      },
+      "hist": {
+        "16.7": 1001,
+        "16.6": 615,
+        "16.8": 159,
+        "16.5": 26,
+        "16.9": 1
+      },
+      "frequencyHz": [
+        59.98123715044213,
+        59.98063852932665,
+        59.981405764213086
+      ],
+      "work": null,
+      "slots60": 0,
+      "over2periods": 0,
+      "lag": {
+        "n": 1802,
+        "p50": 0.2999999999992724,
+        "p95": 0.5,
+        "p99": 0.5999999999075953,
+        "max": 6.999999999814463
+      },
+      "longTasks": 0,
+      "loaf": 0,
+      "cpu": {
+        "n": 15,
+        "p50": 7.625,
+        "p95": 36.125,
+        "p99": 36.125,
+        "max": 38.75
+      },
+      "gpuBusiest": {
+        "n": 15,
+        "p50": 3,
+        "p95": 4,
+        "p99": 4,
+        "max": 8
+      },
+      "heapMiB": {
+        "n": 6,
+        "p50": 4.05169677734375,
+        "p95": 8.425159454345703,
+        "p99": 8.425159454345703,
+        "max": 13.498802185058594
+      },
+      "render": null,
+      "ticks": null,
+      "physicsBucketsMs": [
+        null,
+        null,
+        null
+      ],
+      "trace": {
+        "present": null,
+        "foreground": true,
+        "counts": {
+          "V8.GC_TIME_TO_SAFEPOINT": 6,
+          "V8.GC_HEAP_ENSURE_SWEEPING_COMPLETED": 17,
+          "DirectRenderer::DrawFrame": 2,
+          "DirectRenderer::DrawFrame ProcessForOverlays": 2,
+          "SkiaRenderer::SwapBuffers": 2,
+          "SkiaOutputSurfaceImplOnGpu::SwapBuffers": 2,
+          "DXGISwapChainImageBacking::Present": 2,
+          "DCompPresenter::Present": 2,
+          "Display::FrameDisplayed": 2,
+          "FramePresented": 2,
+          "DCompPresenter::CheckPendingFrames": 2,
+          "V8.GCIncrementalMarkingStart": 1,
+          "V8.GC_MC_INCREMENTAL_START": 3,
+          "V8.GC_MC_INCREMENTAL_EXTERNAL_PROLOGUE": 1,
+          "V8.GC_MC_MARK_EMBEDDER_PROLOGUE": 2,
+          "V8.GC_MC_MARK_ROOTS": 3,
+          "V8.GC_MC_BACKGROUND_MARKING": 6,
+          "V8.GC_MC_INCREMENTAL_EXTERNAL_EPILOGUE": 1,
+          "V8.GCIncrementalMarking": 18,
+          "V8.GC_MC_INCREMENTAL": 54,
+          "V8.GC_MC_INCREMENTAL_EMBEDDER_TRACING": 18,
+          "V8.GC_HEAP_EXTERNAL_PROLOGUE": 1,
+          "MajorGC": 1,
+          "V8.GC_HEAP_PROLOGUE": 1,
+          "V8.GCFinalizeMCReduceMemory": 1,
+          "V8.GC_MARK_COMPACTOR": 1,
+          "V8.GC_HEAP_PROLOGUE_SAFEPOINT": 1,
+          "V8.GC_MC_PROLOGUE": 1,
+          "V8.GC_MC_MARK": 1,
+          "V8.GC_MC_MARK_FINISH_INCREMENTAL": 1,
+          "V8.GC_MC_MARK_CLIENT_HEAPS": 1,
+          "V8.GC_MC_MARK_RETAIN_MAPS": 1,
+          "V8.GC_MC_MARK_FULL_CLOSURE_PARALLEL": 1,
+          "V8.GCMarkTransitiveClosureFixpoint": 3,
+          "V8.GC_MC_MARK_WEAK_CLOSURE_EPHEMERON_MARKING": 3,
+          "V8.GCReachTransitiveClosureWithEmbedder": 3,
+          "V8.GC_MC_MARK_EMBEDDER_TRACING": 3,
+          "V8.GC_CONSERVATIVE_STACK_SCANNING": 1,
+          "V8.GC_MC_MARK_FULL_CLOSURE_SERIAL": 1,
+          "V8.GC_MC_CLEAR": 1,
+          "V8.GC_MC_CLEAR_JOIN_JOB": 1,
+          "V8.GC_MC_CLEAR_WEAK_COLLECTIONS": 1,
+          "V8.GC_MC_CLEAR_SWEEP_WASM_CODE_POINTER_TABLE": 1,
+          "V8.GC_MC_CLEAR_MAPS": 1,
+          "V8.GC_MC_CLEAR_WEAK_LISTS": 1,
+          "V8.GC_MC_CLEAR_JS_WEAK_REFERENCES": 1,
+          "V8.GC_MC_CLEAR_FLUSHED_JS_FUNCTIONS": 1,
+          "V8.GC_MC_CLEAR_SWEEP_JS_DISPATCH_TABLE": 1,
+          "V8.GC_MC_CLEAR_WEAK_GLOBAL_HANDLES": 1,
+          "V8.GC_MC_CLEAR_FLUSHABLE_BYTECODE": 1,
+          "V8.GC_MC_CLEAR_SWEEP_TRUSTED_POINTER_TABLE": 1,
+          "V8.GC_MC_CLEAR_WEAK_REFERENCES_NON_TRIVIAL": 1,
+          "V8.GC_MC_CLEAR_WEAK_REFERENCES_TRUSTED": 1,
+          "V8.GC_MC_CLEAR_WEAK_REFERENCES_TRIVIAL": 1,
+          "V8.GC_MC_CLEAR_EXTERNAL_STRING_TABLE": 1,
+          "V8.GC_MC_CLEAR_STRING_TABLE": 8,
+          "V8.GC_MC_CLEAR_SWEEP_EXTERNAL_POINTER_TABLE": 1,
+          "V8.GC_MC_SWEEP": 7,
+          "V8.GC_MC_EVACUATE": 2,
+          "V8.GC_MC_EVACUATE_PROLOGUE": 1,
+          "V8.GC_MC_EVACUATE_COPY": 1,
+          "V8.GC_MC_EVACUATE_COPY_PARALLEL": 1,
+          "V8.GC_MC_BACKGROUND_EVACUATE_COPY": 5,
+          "V8.GC_MC_BACKGROUND_SWEEPING": 14,
+          "V8.GC_MC_EVACUATE_UPDATE_POINTERS": 1,
+          "V8.GC_MC_EVACUATE_UPDATE_POINTERS_TO_NEW_ROOTS": 1,
+          "V8.GC_MC_EVACUATE_UPDATE_POINTERS_CLIENT_HEAPS": 1,
+          "V8.GC_MC_EVACUATE_UPDATE_POINTERS_SLOTS_MAIN": 1,
+          "V8.GC_MC_EVACUATE_UPDATE_POINTERS_PARALLEL": 1,
+          "V8.GC_MC_BACKGROUND_EVACUATE_UPDATE_POINTERS": 4,
+          "V8.GC_MC_EVACUATE_UPDATE_POINTERS_WEAK": 1,
+          "V8.GC_MC_EVACUATE_UPDATE_POINTERS_POINTER_TABLES": 1,
+          "V8.GC_MC_EVACUATE_EPILOGUE": 1,
+          "V8.GC_MC_SWEEP_NEW_LO": 1,
+          "V8.GC_MC_EVACUATE_REBALANCE": 1,
+          "V8.GC_MC_FINISH": 1,
+          "V8.GC_MC_SWEEP_START_JOBS": 3,
+          "V8.GC_MC_EPILOGUE": 1,
+          "V8.GC_HEAP_EMBEDDER_TRACING_EPILOGUE": 1,
+          "V8.GC_HEAP_EPILOGUE_SAFEPOINT": 1,
+          "V8.GC_HEAP_EPILOGUE": 1,
+          "V8.GCMarkCompactorSummary": 1,
+          "V8.GCMarkCompactorMarkingSummary": 1,
+          "V8.GCSpeedSummary": 1,
+          "V8.GCTraceGCNVP": 1,
+          "V8.GC_HEAP_DUMP_STATISTICS": 1,
+          "V8.GC_Heap_Stats": 1,
+          "V8.GCUpdateAllocationLimits": 1,
+          "V8.GC_HEAP_EXTERNAL_EPILOGUE": 1,
+          "SubmitCompositorFrameToPresentationCompositorFrame": 4,
+          "WaitForPresentation": 2,
+          "SwapEndToPresentationCompositorFrame": 4
+        },
+        "first": {
+          "at": 1797979323352,
+          "focus": true,
+          "visibility": "visible",
+          "dpr": 1,
+          "screen": [
+            1280,
+            720
+          ],
+          "inner": [
+            1280,
+            720
+          ]
+        },
+        "last": {
+          "at": 1797979333362,
+          "focus": true,
+          "visibility": "visible",
+          "dpr": 1,
+          "screen": [
+            1280,
+            720
+          ],
+          "inner": [
+            1280,
+            720
+          ]
+        },
+        "end": {
+          "dataLossOccurred": false
+        },
+        "ms": {
+          "other": 74.46500000000002,
+          "idle": 10006.193999999967,
+          "gc": 6.57
+        },
+        "gc": {
+          "n": 1,
+          "p50": 5.844,
+          "p95": 5.844,
+          "p99": 5.844,
+          "max": 5.844
+        }
+      }
+    },
+    "v1": {
+      "windows": [
+        [
+          "run2/1-v1-1",
+          16.800000000000182,
+          33.29999999999927,
+          2.5
+        ],
+        [
+          "run2/2-v1-1",
+          16.799999999999272,
+          16.899999999999636,
+          2.2000000001862645
+        ],
+        [
+          "run2/3-v1-1",
+          16.800000000000182,
+          17,
+          2.7000000001862645
+        ]
+      ],
+      "raf": {
+        "n": 1799,
+        "p50": 16.699999999999818,
+        "p95": 16.800000000000182,
+        "p99": 16.80000000000109,
+        "max": 33.29999999999927
+      },
+      "hist": {
+        "16.8": 161,
+        "16.6": 608,
+        "16.7": 995,
+        "16.5": 29,
+        "33.3": 1,
+        "16.9": 2,
+        "16.4": 2,
+        "17.0": 1
+      },
+      "frequencyHz": [
+        59.88083913282932,
+        59.98123715044213,
+        59.98080614203456
+      ],
+      "work": {
+        "n": 1802,
+        "p50": 1.3000000002793968,
+        "p95": 2.5,
+        "p99": 3.5,
+        "max": 36.5
+      },
+      "slots60": 1,
+      "over2periods": 0,
+      "lag": {
+        "n": 1799,
+        "p50": 1.7999999998137355,
+        "p95": 3,
+        "p99": 4.000000000372893,
+        "max": 37.09999999981301
+      },
+      "longTasks": 0,
+      "loaf": 1,
+      "cpu": {
+        "n": 17,
+        "p50": 17.375,
+        "p95": 37.875,
+        "p99": 37.875,
+        "max": 38.375
+      },
+      "gpuBusiest": {
+        "n": 17,
+        "p50": 42,
+        "p95": 47,
+        "p99": 47,
+        "max": 47
+      },
+      "heapMiB": {
+        "n": 6,
+        "p50": 7.939441680908203,
+        "p95": 10.806671142578125,
+        "p99": 10.806671142578125,
+        "max": 13.340538024902344
+      },
+      "render": null,
+      "ticks": null,
+      "physicsBucketsMs": [
+        null,
+        null,
+        null
+      ],
+      "trace": {
+        "present": {
+          "n": 603,
+          "p50": 16.671,
+          "p95": 16.712,
+          "p99": 16.732,
+          "max": 33.341
+        },
+        "foreground": true,
+        "counts": {
+          "V8.GC_TIME_TO_SAFEPOINT": 48,
+          "V8.GC_HEAP_ENSURE_SWEEPING_COMPLETED": 20,
+          "Display::FrameDisplayed": 604,
+          "DCompPresenter::CheckPendingFrames": 603,
+          "DirectRenderer::DrawFrame": 604,
+          "DirectRenderer::DrawFrame ProcessForOverlays": 604,
+          "SkiaRenderer::SwapBuffers": 604,
+          "SkiaOutputSurfaceImplOnGpu::SwapBuffers": 604,
+          "DXGISwapChainImageBacking::Present": 604,
+          "DCompPresenter::Present": 604,
+          "FramePresented": 2,
+          "V8.GC_HEAP_EXTERNAL_PROLOGUE": 42,
+          "MinorGC": 40,
+          "V8.GC_HEAP_PROLOGUE": 42,
+          "V8.GCScavenger": 40,
+          "V8.GC_SCAVENGER": 40,
+          "V8.GC_HEAP_PROLOGUE_SAFEPOINT": 42,
+          "V8.GC_SCAVENGER_SCAVENGE": 40,
+          "V8.GC_SCAVENGER_SCAVENGE_WEAK_GLOBAL_HANDLES_IDENTIFY": 40,
+          "V8.GC_SCAVENGER_TRACED_HANDLES_COMPUTE_WEAKNESS_PARALLEL": 40,
+          "V8.GC_SCAVENGER_BACKGROUND_TRACED_HANDLES_COMPUTE_WEAKNESS_PARALLEL": 3,
+          "V8.GC_SCAVENGER_SCAVENGE_COLLECT_OLD_TO_NEW_PAGES": 40,
+          "V8.GC_SCAVENGER_SCAVENGE_PARALLEL_PHASE": 40,
+          "V8.GC_SCAVENGER_SCAVENGE_ROOTS": 40,
+          "V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL": 139,
+          "V8.GC_SCAVENGER_SCAVENGE_WEAK_GLOBAL_HANDLES_PROCESS": 40,
+          "V8.GC_SCAVENGER_TRACED_HANDLES_RESET_PARALLEL": 40,
+          "V8.GC_SCAVENGER_BACKGROUND_TRACED_HANDLES_RESET_PARALLEL": 4,
+          "V8.GC_SCAVENGER_SCAVENGE_FINALIZE": 40,
+          "V8.GC_SCAVENGER_SCAVENGE_RESTORE_AND_QUARANTINE_PINNED": 40,
+          "V8.GC_SCAVENGER_FREE_REMEMBERED_SET": 40,
+          "V8.GC_SCAVENGER_RESIZE_NEW_SPACE": 40,
+          "V8.GC_HEAP_EPILOGUE_SAFEPOINT": 42,
+          "V8.GC_HEAP_EPILOGUE": 42,
+          "V8.GCTraceGCNVP": 42,
+          "V8.GC_HEAP_DUMP_STATISTICS": 42,
+          "V8.GC_Heap_Stats": 42,
+          "V8.GCUpdateAllocationLimits": 6,
+          "V8.GC_HEAP_EXTERNAL_EPILOGUE": 42,
+          "V8.GCIncrementalMarkingStart": 2,
+          "V8.GC_MC_INCREMENTAL_START": 6,
+          "V8.GC_MC_INCREMENTAL_EXTERNAL_PROLOGUE": 2,
+          "V8.GC_MC_MARK_EMBEDDER_PROLOGUE": 4,
+          "V8.GC_MC_MARK_ROOTS": 6,
+          "V8.GC_MC_BACKGROUND_MARKING": 29,
+          "V8.GC_MC_INCREMENTAL_EXTERNAL_EPILOGUE": 2,
+          "V8.GCEnsureMinimumRemainingAllocationLimit": 1,
+          "V8.GCIncrementalMarking": 59,
+          "V8.GC_MC_INCREMENTAL": 177,
+          "V8.GC_MC_INCREMENTAL_EMBEDDER_TRACING": 59,
+          "MajorGC": 2,
+          "V8.GCFinalizeMC": 2,
+          "V8.GC_MARK_COMPACTOR": 2,
+          "V8.GC_MC_PROLOGUE": 2,
+          "V8.GC_MC_MARK": 2,
+          "V8.GC_MC_MARK_FINISH_INCREMENTAL": 2,
+          "V8.GC_MC_MARK_CLIENT_HEAPS": 2,
+          "V8.GC_MC_MARK_RETAIN_MAPS": 2,
+          "V8.GC_MC_MARK_FULL_CLOSURE_PARALLEL": 2,
+          "V8.GCMarkTransitiveClosureFixpoint": 6,
+          "V8.GC_MC_MARK_WEAK_CLOSURE_EPHEMERON_MARKING": 6,
+          "V8.GCReachTransitiveClosureWithEmbedder": 6,
+          "V8.GC_MC_MARK_EMBEDDER_TRACING": 7,
+          "V8.GC_CONSERVATIVE_STACK_SCANNING": 2,
+          "V8.GC_MC_MARK_FULL_CLOSURE_SERIAL": 2,
+          "V8.GC_MC_CLEAR": 2,
+          "V8.GC_MC_CLEAR_JOIN_JOB": 2,
+          "V8.GC_MC_CLEAR_WEAK_COLLECTIONS": 2,
+          "V8.GC_MC_CLEAR_SWEEP_WASM_CODE_POINTER_TABLE": 2,
+          "V8.GC_MC_CLEAR_MAPS": 2,
+          "V8.GC_MC_CLEAR_WEAK_LISTS": 2,
+          "V8.GC_MC_CLEAR_JS_WEAK_REFERENCES": 2,
+          "V8.GC_MC_CLEAR_FLUSHED_JS_FUNCTIONS": 2,
+          "V8.GC_MC_CLEAR_SWEEP_JS_DISPATCH_TABLE": 2,
+          "V8.GC_MC_CLEAR_WEAK_GLOBAL_HANDLES": 2,
+          "V8.GC_MC_CLEAR_EXTERNAL_STRING_TABLE": 2,
+          "V8.GC_MC_CLEAR_STRING_TABLE": 16,
+          "V8.GC_MC_CLEAR_SWEEP_EXTERNAL_POINTER_TABLE": 2,
+          "V8.GC_MC_CLEAR_FLUSHABLE_BYTECODE": 2,
+          "V8.GC_MC_CLEAR_SWEEP_TRUSTED_POINTER_TABLE": 2,
+          "V8.GC_MC_CLEAR_WEAK_REFERENCES_NON_TRIVIAL": 2,
+          "V8.GC_MC_CLEAR_WEAK_REFERENCES_TRUSTED": 2,
+          "V8.GC_MC_CLEAR_WEAK_REFERENCES_TRIVIAL": 2,
+          "V8.GC_MC_SWEEP": 26,
+          "V8.GC_MC_EVACUATE": 4,
+          "V8.GC_MC_EVACUATE_PROLOGUE": 2,
+          "V8.GC_MC_EVACUATE_COPY": 2,
+          "V8.GC_MC_EVACUATE_COPY_PARALLEL": 2,
+          "V8.GC_MC_EVACUATE_UPDATE_POINTERS": 2,
+          "V8.GC_MC_EVACUATE_UPDATE_POINTERS_TO_NEW_ROOTS": 2,
+          "V8.GC_MC_EVACUATE_UPDATE_POINTERS_CLIENT_HEAPS": 2,
+          "V8.GC_MC_EVACUATE_UPDATE_POINTERS_SLOTS_MAIN": 2,
+          "V8.GC_MC_EVACUATE_UPDATE_POINTERS_PARALLEL": 2,
+          "V8.GC_MC_BACKGROUND_EVACUATE_UPDATE_POINTERS": 3,
+          "V8.GC_MC_EVACUATE_UPDATE_POINTERS_WEAK": 2,
+          "V8.GC_MC_EVACUATE_UPDATE_POINTERS_POINTER_TABLES": 2,
+          "V8.GC_MC_EVACUATE_EPILOGUE": 2,
+          "V8.GC_MC_SWEEP_NEW_LO": 2,
+          "V8.GC_MC_EVACUATE_REBALANCE": 2,
+          "V8.GC_MC_FINISH": 2,
+          "V8.GC_MC_SWEEP_START_JOBS": 6,
+          "V8.GC_MC_EPILOGUE": 2,
+          "V8.GC_HEAP_EXTERNAL_WEAK_GLOBAL_HANDLES": 2,
+          "V8.GC_HEAP_EMBEDDER_TRACING_EPILOGUE": 2,
+          "V8.GC_MC_BACKGROUND_SWEEPING": 13,
+          "V8.GCMarkCompactorSummary": 2,
+          "V8.GCMarkCompactorMarkingSummary": 2,
+          "V8.GCSpeedSummary": 2,
+          "V8.GCPhantomHandleProcessingCallback": 2,
+          "V8.GC_HEAP_EXTERNAL_SECOND_PASS_CALLBACKS": 2,
+          "V8.GC_MC_COMPLETE_SWEEPING": 6,
+          "V8.GC_BACKGROUND_SAFEPOINT": 2,
+          "V8.GC_BACKGROUND_UNPARK": 1,
+          "V8.GC_SCAVENGER_SCAVENGE_PARALLEL": 32,
+          "V8.GC_SCAVENGER_SWEEP_ARRAY_BUFFERS": 6,
+          "V8.GC_MINOR_MS_BACKGROUND_SWEEPING": 4,
+          "V8.GC_BACKGROUND_YOUNG_ARRAY_BUFFER_SWEEP": 2,
+          "V8.GC_SCAVENGER_COMPLETE_SWEEP_ARRAY_BUFFERS": 2,
+          "V8.GC_MC_FINISH_SWEEP_ARRAY_BUFFERS": 3,
+          "V8.GC_BACKGROUND_FULL_ARRAY_BUFFER_SWEEP": 1,
+          "V8.GC_MC_COMPLETE_SWEEP_ARRAY_BUFFERS": 1,
+          "SubmitCompositorFrameToPresentationCompositorFrame": 2420,
+          "SwapEndToPresentationCompositorFrame": 2420,
+          "WaitForPresentation": 604,
+          "AnimationFrame::Presentation": 600
+        },
+        "first": {
+          "at": 1797979337046,
+          "focus": true,
+          "visibility": "visible",
+          "dpr": 1,
+          "screen": [
+            1280,
+            720
+          ],
+          "inner": [
+            1280,
+            720
+          ]
+        },
+        "last": {
+          "at": 1797979347062,
+          "focus": true,
+          "visibility": "visible",
+          "dpr": 1,
+          "screen": [
+            1280,
+            720
+          ],
+          "inner": [
+            1280,
+            720
+          ]
+        },
+        "end": {
+          "dataLossOccurred": false
+        },
+        "ms": {
+          "other": 1471.6020000000046,
+          "idle": 8284.495999999992,
+          "hud": 106.26699999999998,
+          "render": 49.27600000000001,
+          "gc": 51.721000000000004,
+          "physics": 56.09700000000003,
+          "ai": 58.270999999999965
+        },
+        "gc": {
+          "n": 42,
+          "p50": 0.544,
+          "p95": 0.983,
+          "p99": 2.795,
+          "max": 5
+        }
+      }
+    },
+    "historical": {
+      "windows": [
+        [
+          "run2/1-historical-1",
+          16.799999999999272,
+          16.80000000000109,
+          7.5
+        ],
+        [
+          "run2/2-historical-1",
+          16.799999999999272,
+          16.899999999999636,
+          8.299999999813735
+        ],
+        [
+          "run4/3-historical-1",
+          16.799999999999272,
+          16.899999999999636,
+          9.599999999627471
+        ]
+      ],
+      "raf": {
+        "n": 1799,
+        "p50": 16.69999999999891,
+        "p95": 16.799999999999272,
+        "p99": 16.80000000000109,
+        "max": 16.899999999999636
+      },
+      "hist": {
+        "16.7": 1029,
+        "16.6": 587,
+        "16.8": 146,
+        "16.5": 35,
+        "16.9": 2
+      },
+      "frequencyHz": [
+        59.981405764213086,
+        59.98157494192101,
+        59.981405764213086
+      ],
+      "work": {
+        "n": 1802,
+        "p50": 2.6999999997206032,
+        "p95": 8.399999999906868,
+        "p99": 12.299999999813735,
+        "max": 26.200000000186265
+      },
+      "slots60": 0,
+      "over2periods": 0,
+      "lag": {
+        "n": 1799,
+        "p50": 3.000000000185537,
+        "p95": 8.900000000372529,
+        "p99": 13,
+        "max": 26.600000000373257
+      },
+      "longTasks": 0,
+      "loaf": 0,
+      "cpu": {
+        "n": 17,
+        "p50": 20.25,
+        "p95": 40.25,
+        "p99": 40.25,
+        "max": 63.5
+      },
+      "gpuBusiest": {
+        "n": 17,
+        "p50": 53,
+        "p95": 61,
+        "p99": 61,
+        "max": 65
+      },
+      "heapMiB": {
+        "n": 6,
+        "p50": 11.77804183959961,
+        "p95": 20.66956329345703,
+        "p99": 20.66956329345703,
+        "max": 22.950023651123047
+      },
+      "render": {
+        "n": 1802,
+        "p50": 0.5,
+        "p95": 1.2999999998137355,
+        "p99": 2,
+        "max": 4.5
+      },
+      "ticks": {
+        "n": 1802,
+        "p50": 2,
+        "p95": 7.7000000001862645,
+        "p99": 11.400000000372529,
+        "max": 25.299999999813735
+      },
+      "physicsBucketsMs": [
+        {
+          "surface": 257.19999999180436,
+          "forces": 347.9000000124797,
+          "detection": 96.89999999897555,
+          "resolution": 0,
+          "instrumentation": 0
+        },
+        {
+          "surface": 287.70000000158325,
+          "forces": 409.199999996461,
+          "detection": 108.69999999506399,
+          "resolution": 0,
+          "instrumentation": 0
+        },
+        {
+          "surface": 302.20000000298023,
+          "forces": 413.29999999701977,
+          "detection": 105.59999999217689,
+          "resolution": 0,
+          "instrumentation": 0
+        }
+      ],
+      "trace": {
+        "present": {
+          "n": 604,
+          "p50": 16.673,
+          "p95": 16.722,
+          "p99": 16.751,
+          "max": 33.322
+        },
+        "foreground": true,
+        "counts": {
+          "V8.GC_TIME_TO_SAFEPOINT": 44,
+          "V8.GC_HEAP_ENSURE_SWEEPING_COMPLETED": 18,
+          "Display::FrameDisplayed": 605,
+          "DCompPresenter::CheckPendingFrames": 605,
+          "DirectRenderer::DrawFrame": 605,
+          "DirectRenderer::DrawFrame ProcessForOverlays": 605,
+          "SkiaRenderer::SwapBuffers": 605,
+          "SkiaOutputSurfaceImplOnGpu::SwapBuffers": 605,
+          "DXGISwapChainImageBacking::Present": 605,
+          "DCompPresenter::Present": 605,
+          "V8.GC_HEAP_EXTERNAL_PROLOGUE": 39,
+          "MinorGC": 38,
+          "V8.GC_HEAP_PROLOGUE": 39,
+          "V8.GCScavenger": 38,
+          "V8.GC_SCAVENGER": 38,
+          "V8.GC_HEAP_PROLOGUE_SAFEPOINT": 39,
+          "V8.GC_SCAVENGER_SCAVENGE": 38,
+          "V8.GC_SCAVENGER_SCAVENGE_WEAK_GLOBAL_HANDLES_IDENTIFY": 38,
+          "V8.GC_SCAVENGER_TRACED_HANDLES_COMPUTE_WEAKNESS_PARALLEL": 37,
+          "V8.GC_SCAVENGER_SCAVENGE_COLLECT_OLD_TO_NEW_PAGES": 38,
+          "V8.GC_SCAVENGER_SCAVENGE_PARALLEL_PHASE": 38,
+          "V8.GC_SCAVENGER_SCAVENGE_ROOTS": 38,
+          "V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL": 230,
+          "V8.GC_SCAVENGER_SCAVENGE_PARALLEL": 64,
+          "V8.GC_SCAVENGER_SCAVENGE_WEAK_GLOBAL_HANDLES_PROCESS": 38,
+          "V8.GC_SCAVENGER_TRACED_HANDLES_RESET_PARALLEL": 38,
+          "V8.GC_SCAVENGER_SCAVENGE_FINALIZE": 38,
+          "V8.GC_SCAVENGER_SCAVENGE_RESTORE_AND_QUARANTINE_PINNED": 38,
+          "V8.GC_SCAVENGER_FREE_REMEMBERED_SET": 38,
+          "V8.GC_SCAVENGER_RESIZE_NEW_SPACE": 38,
+          "V8.GC_HEAP_EPILOGUE_SAFEPOINT": 39,
+          "V8.GC_HEAP_EPILOGUE": 39,
+          "V8.GCTraceGCNVP": 39,
+          "V8.GC_HEAP_DUMP_STATISTICS": 39,
+          "V8.GC_Heap_Stats": 39,
+          "V8.GC_HEAP_EXTERNAL_EPILOGUE": 39,
+          "FramePresented": 1,
+          "V8.GC_SCAVENGER_BACKGROUND_TRACED_HANDLES_COMPUTE_WEAKNESS_PARALLEL": 1,
+          "V8.GCIncrementalMarkingStart": 1,
+          "V8.GC_MC_INCREMENTAL_START": 3,
+          "V8.GC_MC_INCREMENTAL_EXTERNAL_PROLOGUE": 1,
+          "V8.GC_MC_MARK_EMBEDDER_PROLOGUE": 2,
+          "V8.GC_MC_MARK_ROOTS": 3,
+          "V8.GC_MC_BACKGROUND_MARKING": 20,
+          "V8.GC_MC_INCREMENTAL_EXTERNAL_EPILOGUE": 1,
+          "V8.GCIncrementalMarking": 19,
+          "V8.GC_MC_INCREMENTAL": 57,
+          "V8.GC_MC_INCREMENTAL_EMBEDDER_TRACING": 19,
+          "MajorGC": 1,
+          "V8.GCFinalizeMC": 1,
+          "V8.GC_MARK_COMPACTOR": 1,
+          "V8.GC_MC_PROLOGUE": 1,
+          "V8.GC_MC_MARK": 1,
+          "V8.GC_MC_MARK_FINISH_INCREMENTAL": 1,
+          "V8.GC_MC_MARK_CLIENT_HEAPS": 1,
+          "V8.GC_MC_MARK_RETAIN_MAPS": 1,
+          "V8.GC_MC_MARK_FULL_CLOSURE_PARALLEL": 1,
+          "V8.GCMarkTransitiveClosureFixpoint": 3,
+          "V8.GC_MC_MARK_WEAK_CLOSURE_EPHEMERON_MARKING": 3,
+          "V8.GCReachTransitiveClosureWithEmbedder": 3,
+          "V8.GC_MC_MARK_EMBEDDER_TRACING": 3,
+          "V8.GC_CONSERVATIVE_STACK_SCANNING": 1,
+          "V8.GC_MC_MARK_FULL_CLOSURE_SERIAL": 1,
+          "V8.GC_MC_CLEAR": 1,
+          "V8.GC_MC_CLEAR_JOIN_JOB": 1,
+          "V8.GC_MC_CLEAR_WEAK_COLLECTIONS": 1,
+          "V8.GC_MC_CLEAR_SWEEP_WASM_CODE_POINTER_TABLE": 1,
+          "V8.GC_MC_CLEAR_MAPS": 1,
+          "V8.GC_MC_CLEAR_WEAK_LISTS": 1,
+          "V8.GC_MC_CLEAR_JS_WEAK_REFERENCES": 1,
+          "V8.GC_MC_CLEAR_FLUSHED_JS_FUNCTIONS": 1,
+          "V8.GC_MC_CLEAR_WEAK_GLOBAL_HANDLES": 1,
+          "V8.GC_MC_CLEAR_SWEEP_JS_DISPATCH_TABLE": 1,
+          "V8.GC_MC_CLEAR_EXTERNAL_STRING_TABLE": 1,
+          "V8.GC_MC_CLEAR_STRING_TABLE": 8,
+          "V8.GC_MC_CLEAR_SWEEP_EXTERNAL_POINTER_TABLE": 1,
+          "V8.GC_MC_CLEAR_FLUSHABLE_BYTECODE": 1,
+          "V8.GC_MC_CLEAR_SWEEP_TRUSTED_POINTER_TABLE": 1,
+          "V8.GC_MC_CLEAR_WEAK_REFERENCES_NON_TRIVIAL": 1,
+          "V8.GC_MC_CLEAR_WEAK_REFERENCES_TRUSTED": 1,
+          "V8.GC_MC_CLEAR_WEAK_REFERENCES_TRIVIAL": 1,
+          "V8.GC_MC_SWEEP": 10,
+          "V8.GC_MC_EVACUATE": 2,
+          "V8.GC_MC_EVACUATE_PROLOGUE": 1,
+          "V8.GC_MC_EVACUATE_COPY": 1,
+          "V8.GC_MC_EVACUATE_COPY_PARALLEL": 1,
+          "V8.GC_MC_BACKGROUND_EVACUATE_COPY": 4,
+          "V8.GC_MC_BACKGROUND_SWEEPING": 15,
+          "V8.GC_MC_EVACUATE_UPDATE_POINTERS": 1,
+          "V8.GC_MC_EVACUATE_UPDATE_POINTERS_TO_NEW_ROOTS": 1,
+          "V8.GC_MC_EVACUATE_UPDATE_POINTERS_CLIENT_HEAPS": 1,
+          "V8.GC_MC_EVACUATE_UPDATE_POINTERS_SLOTS_MAIN": 1,
+          "V8.GC_MC_EVACUATE_UPDATE_POINTERS_PARALLEL": 1,
+          "V8.GC_MC_BACKGROUND_EVACUATE_UPDATE_POINTERS": 5,
+          "V8.GC_MC_EVACUATE_UPDATE_POINTERS_WEAK": 1,
+          "V8.GC_MC_EVACUATE_UPDATE_POINTERS_POINTER_TABLES": 1,
+          "V8.GC_MC_EVACUATE_EPILOGUE": 1,
+          "V8.GC_MC_SWEEP_NEW_LO": 1,
+          "V8.GC_MC_EVACUATE_REBALANCE": 1,
+          "V8.GC_MC_FINISH": 1,
+          "V8.GC_MC_SWEEP_START_JOBS": 3,
+          "V8.GC_MC_EPILOGUE": 1,
+          "V8.GC_HEAP_EXTERNAL_WEAK_GLOBAL_HANDLES": 1,
+          "V8.GC_HEAP_EMBEDDER_TRACING_EPILOGUE": 1,
+          "V8.GCMarkCompactorSummary": 1,
+          "V8.GCMarkCompactorMarkingSummary": 1,
+          "V8.GCSpeedSummary": 1,
+          "V8.GCUpdateAllocationLimits": 2,
+          "V8.GCPhantomHandleProcessingCallback": 1,
+          "V8.GC_HEAP_EXTERNAL_SECOND_PASS_CALLBACKS": 1,
+          "V8.GC_MC_COMPLETE_SWEEPING": 3,
+          "V8.GC_SCAVENGER_BACKGROUND_TRACED_HANDLES_RESET_PARALLEL": 1,
+          "V8.GC_BACKGROUND_SAFEPOINT": 2,
+          "SubmitCompositorFrameToPresentationCompositorFrame": 2422,
+          "SwapEndToPresentationCompositorFrame": 2422,
+          "WaitForPresentation": 605,
+          "AnimationFrame::Presentation": 601
+        },
+        "first": {
+          "at": 1797979356972,
+          "focus": true,
+          "visibility": "visible",
+          "dpr": 1,
+          "screen": [
+            1280,
+            720
+          ],
+          "inner": [
+            1280,
+            720
+          ]
+        },
+        "last": {
+          "at": 1797979366991,
+          "focus": true,
+          "visibility": "visible",
+          "dpr": 1,
+          "screen": [
+            1280,
+            720
+          ],
+          "inner": [
+            1280,
+            720
+          ]
+        },
+        "end": {
+          "dataLossOccurred": false
+        },
+        "ms": {
+          "other": 1968.771000000004,
+          "ai": 488.6799999999999,
+          "idle": 7304.838999999994,
+          "render": 195.96200000000005,
+          "hud": 78.82700000000003,
+          "gc": 45.274
+        },
+        "gc": {
+          "n": 39,
+          "p50": 0.904,
+          "p95": 1.587,
+          "p99": 1.611,
+          "max": 5.755
+        }
+      }
+    }
+  },
+  "protocol": {
+    "viewport": [
+      1280,
+      720
+    ],
+    "dpr": 1,
+    "headed": true,
+    "warmupMs": 3000,
+    "windowMs": 10000,
+    "windows": 3,
+    "percentile": "sorted[floor((n-1)*p)]",
+    "exclusions": [
+      "run1: missing glob transform, interrupted",
+      "run2: last historical, last empty and profiles lacked Windows foreground",
+      "run3: historical window lacked Windows foreground"
+    ],
+    "traceSession": "run3",
+    "rawRoot": ".harness/logs/phase-4-7-1/",
+    "gameTransportMetrics": null
+  },
+  "input": {
+    "page": "about:blank",
+    "vehicle": false,
+    "series": [
+      {
+        "hz": 2,
+        "delay": 150,
+        "observedDelay": 166.70000000018626,
+        "peak": 2,
+        "minGap": 511.90000000037253,
+        "verified": true,
+        "count": 24
+      },
+      {
+        "hz": 2,
+        "delay": 250,
+        "observedDelay": 265.70000000018626,
+        "peak": 2,
+        "minGap": 510.40000000037253,
+        "verified": true,
+        "count": 24
+      },
+      {
+        "hz": 2,
+        "delay": 350,
+        "observedDelay": 358,
+        "peak": 2,
+        "minGap": 510.3999999994412,
+        "verified": true,
+        "count": 24
+      },
+      {
+        "hz": 4,
+        "delay": 150,
+        "observedDelay": 163.20000000018626,
+        "peak": 4,
+        "minGap": 262.79999999981374,
+        "verified": true,
+        "count": 24
+      },
+      {
+        "hz": 4,
+        "delay": 250,
+        "observedDelay": 258.69999999925494,
+        "peak": 4,
+        "minGap": 262.09999999962747,
+        "verified": true,
+        "count": 24
+      },
+      {
+        "hz": 4,
+        "delay": 350,
+        "observedDelay": 358.90000000037253,
+        "peak": 4,
+        "minGap": 262.20000000018626,
+        "verified": true,
+        "count": 24
+      },
+      {
+        "hz": 8,
+        "delay": 150,
+        "observedDelay": 162.70000000018626,
+        "peak": 7,
+        "minGap": 141.20000000018626,
+        "verified": true,
+        "count": 24
+      },
+      {
+        "hz": 8,
+        "delay": 250,
+        "observedDelay": 256.6000000005588,
+        "peak": 7,
+        "minGap": 139.40000000037253,
+        "verified": true,
+        "count": 24
+      },
+      {
+        "hz": 8,
+        "delay": 350,
+        "observedDelay": 361.8999999994412,
+        "peak": 7,
+        "minGap": 141.70000000018626,
+        "verified": true,
+        "count": 24
+      }
+    ]
+  },
+  "historicalRegression": {
+    "v1Scenarios": 40,
+    "v1Sha256": "9a071fd91c54f59f3e9e1f151020b2e4a4c2a1b57e8067fe5a188310abdc7ac3",
+    "gt3LF": {
+      "passed": 141,
+      "failed": 0
+    },
+    "gt3CRLF": {
+      "passed": 139,
+      "failed": 2
+    },
+    "ml22WithBuild": 426,
+    "ml35": 19,
+    "ml36": 11,
+    "gt3ai": 19,
+    "wake": 7,
+    "foundation": {
+      "cases": 170,
+      "numericGates": {
+        "convergence": true,
+        "straightEnvelope": true,
+        "recovery": true,
+        "splitGrip": true
+      },
+      "averages": {
+        "V3": [
+          0.07047175117997369,
+          0.03006079910800185,
+          0.009994591763870544
+        ],
+        "V2": [
+          0.12984156416488482,
+          0.03192095644853196,
+          0.010630029154214288
+        ]
+      },
+      "fingerprint": "3180c68b2b4fc62454613099e274ee903f86d8915726e4de6c84bee893bfd762"
+    },
+    "standaloneChrome": {
+      "fingerprint": "3180c68b2b4fc62454613099e274ee903f86d8915726e4de6c84bee893bfd762",
+      "first": "6aa0d886d8882b62bfcc00348280ed26c79865081395d8c868beb566ebff8bab",
+      "second": "6aa0d886d8882b62bfcc00348280ed26c79865081395d8c868beb566ebff8bab",
+      "tick": 240,
+      "hasGame": false,
+      "browser": "159.0.8154.113",
+      "nodeSha256": "4ac0c4b21c5f52e63603e3c1b701e3c11d7f4dbc93194677db18531ac1e48022",
+      "nodeExact": false,
+      "positionErrorM": 0
+    },
+    "matrixRows": 24,
+    "alternations": 6,
+    "preview": 1,
+    "functional": 8,
+    "persistence": {
+      "browser": "159.0.8154.113",
+      "errors": [],
+      "dataWrites": [],
+      "checks": [
+        "indexeddb-record-minimum-and-weather-isolation",
+        "invalid-lap-refused",
+        "saved-replay-after-reload",
+        "exact-result-after-playback",
+        "v1-storage-isolation",
+        "v1-rollback"
+      ],
+      "replay": {
+        "count": 1,
+        "ticks": 35331,
+        "commandChanges": 3,
+        "checkpoints": 10,
+        "bytes": 7139
+      },
+      "passed": true
+    }
+  },
+  "security": {
+    "scope": "4.1.0 root lock only",
+    "audit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 1,
+      "high": 3,
+      "critical": 2,
+      "total": 6
+    },
+    "isolatedLabDependencyTree": null,
+    "port5237ListenersAtEnd": 0,
+    "accessEnabled": false
+  },
+  "proposedSession": {
+    "host": "http://127.0.0.1:5237/",
+    "active": false,
+    "private": true,
+    "track": "Interlagos",
+    "weather": "dry",
+    "transmission": "automatic",
+    "players": 2,
+    "ai": 0,
+    "keys": "WASD",
+    "abs": false,
+    "telemetry": true,
+    "incidents": true,
+    "replay": true,
+    "officialRecords": false,
+    "training": false
+  },
+  "files": {
+    ".harness/logs/phase-4-7-1/audit.json": "21cce138d2f7ea38e65c829286f3dd024a3a33061243d7ee7058994896c8b770",
+    ".harness/logs/phase-4-7-1/browser-tests.log": "d091947eb21978275ac40c10fe19c84b92780e51712d67bf4d90bd948840c6be",
+    ".harness/logs/phase-4-7-1/deps.txt": "4b923110f368f3251dcad15c49232b24dac52819226e0742b6a3c2bb53c0f2c3",
+    ".harness/logs/phase-4-7-1/foundation-chrome.json": "816fa2cd5aeac273196a590c4f6b043779caba31a11079b16998596f30323f2c",
+    ".harness/logs/phase-4-7-1/foundation-tape.json": "67672f45dc82d521dd2c055aeb258e548a0d51a7620b5decf001d964a96de151",
+    ".harness/logs/phase-4-7-1/foundation.json.gz": "29c7dcbbc056bddf92b6b32f927a9454f18493ed15a041b84a08b29eaacc6144",
+    ".harness/logs/phase-4-7-1/foundation.log": "f888aa834e58e58e49af1885438ee205bfcb95d9030a4d6bbe90a6988ac9c20e",
+    ".harness/logs/phase-4-7-1/functional/quick-race-functional.json": "62a0e315ad4e15d70f2fca3a5832a352210e73ca5f0796bcd91f6adc1b2f4b65",
+    ".harness/logs/phase-4-7-1/gt3-ai.log": "ad12b710dc5dc9a6dde7d33eeb70533306024a2dd30023e4918bb0dcca10317d",
+    ".harness/logs/phase-4-7-1/host.json": "680d76e94f2d8a8894540407e36d347b6c410ff7c54876355fadd41b9a5dd89d",
+    ".harness/logs/phase-4-7-1/initial-ignore.txt": "78ee75bf9c2a91958986427a76aa4920f53b07ee6fa17d59ff66d3d6e73ff75f",
+    ".harness/logs/phase-4-7-1/keyboard.log": "2a6d9d7015ea956e060f1cd2fa28ccced2c01916a97d3e1754e31b0758ed5e9a",
+    ".harness/logs/phase-4-7-1/keys-2-150.json": "b732e035200100232699e84f6756b1f1728a226ecd6e9e860f27b0e8675c4e25",
+    ".harness/logs/phase-4-7-1/keys-2-250.json": "f99aedb9add28a977be7e17e63d4847fbc6059674f5bcb49eb6378483a80dc28",
+    ".harness/logs/phase-4-7-1/keys-2-350.json": "9524ad897ed677257afcdd6f5c9cfef293afc7eeffc5e0b3f565c393691baedd",
+    ".harness/logs/phase-4-7-1/keys-4-150.json": "4af2d7956e1470dddcccf0db2e8c024af54fb679306d097e3c97dab04f923dac",
+    ".harness/logs/phase-4-7-1/keys-4-250.json": "825cd7ce27917ad3bd72ff0e56c92d709df841a152089427b5b05e835701a1ad",
+    ".harness/logs/phase-4-7-1/keys-4-350.json": "df38cfe193689390aa19001905a9e287a2d2d0249693871f02c511b5c75e941e",
+    ".harness/logs/phase-4-7-1/keys-8-150.json": "ff6c46f86a423d67f94a6e044c6f4544d005fb109e19164cac17b9eb835b6ceb",
+    ".harness/logs/phase-4-7-1/keys-8-250.json": "863fd35c48d83c67ad2f0cc1aa24c6f14b72ef7cb97ab3deb45b5850adc54c0b",
+    ".harness/logs/phase-4-7-1/keys-8-350.json": "7f416136921f77d1e6d92f3571954c8662223c52f9b9c3421a57e90fa42f13d3",
+    ".harness/logs/phase-4-7-1/matrix/matrix.json": "0b70ea56fdc4f176d8722a2e159bf711ee286b8b145b801bb04fb6517416a1e6",
+    ".harness/logs/phase-4-7-1/matrix/result-14-dry.json": "b6f3d29dd35de7e8cd8d7f52a4acc89a2a6bd6c155f3e2dcff83e16ee7825bcb",
+    ".harness/logs/phase-4-7-1/matrix/result-14-wet.json": "d342fabaf21982bcf942d4734ed126c628c80f70816392a37499e67c15a6f6fc",
+    ".harness/logs/phase-4-7-1/matrix/result-16-dry.json": "a654927e6755e3c7b6cfee059daf83f37f6933f1e846b1d470b134ff6c62a464",
+    ".harness/logs/phase-4-7-1/matrix/result-16-wet.json": "9cc80b95282b929288e8d80d4c0740610b3166bf01a376f99c09754e1da8dc76",
+    ".harness/logs/phase-4-7-1/matrix/result-21-dry.json": "0b9f3545f36eda20632af136ea6791b5726bae379359df16c509ac6dcc1e8a90",
+    ".harness/logs/phase-4-7-1/matrix/result-21-wet.json": "c3c5731e6fd2d606836400e950220a27f0a0bb49a03f8aec9db12455c534d20e",
+    ".harness/logs/phase-4-7-1/matrix/result-8-dry.json": "01c67aaff7e3adb595a63a4e0104cac5d78145aed8ee31eb2796c7b52eec6e33",
+    ".harness/logs/phase-4-7-1/matrix/result-8-wet.json": "391a9c5975cac602300704be2f9ab6aac289355631eca901d8b3cbfbb22c4fcb",
+    ".harness/logs/phase-4-7-1/ml35.log": "1253d2a59f7cbdb883249682e824516f6f046682c7c3dc895bef1a5776076939",
+    ".harness/logs/phase-4-7-1/ml36.log": "bc52f2b992f7e7e8eeb30fe801624951d5bf49d551e670ec898c63f5fc6d7ba9",
+    ".harness/logs/phase-4-7-1/persistence.json": "75e49c8a14a271747b37880d3ac071491a3990673699be031bf6d113082c4e77",
+    ".harness/logs/phase-4-7-1/persistence.log": "94244b00d9ac8a648074dbb8755b160daefcdec61961f0a0c18ddbe22a1afae9",
+    ".harness/logs/phase-4-7-1/preflight-branch.json": "bbfe1388641789c4e22a1077e564056c0d32dc01da8b21a89a8a3a95fbb3d904",
+    ".harness/logs/phase-4-7-1/preflight.json": "8dca6542c0bd7273f34c3cbc679b4d2c74827b91f2c5d6c1e4df609631903ae4",
+    ".harness/logs/phase-4-7-1/preview/quick-race-production.json": "f26afed8c88e66c0c260c1526113207ccfac6fbab7ab9849f728a4398ae5dbfb",
+    ".harness/logs/phase-4-7-1/previous-report.txt": "de152c8227c73b20a478ed4e5ccffa41a3869315392456f870a3a5c1fb132ad1",
+    ".harness/logs/phase-4-7-1/refs.txt": "0f0df6f2bd745f74c9fcd65b48c9a8fa0194b25d15abc40491882ec2e2af1c04",
+    ".harness/logs/phase-4-7-1/regression-lf.json": "df2fd971b82e98893f536da55a2dd192301fcaad597378e0f15468126c42a52a",
+    ".harness/logs/phase-4-7-1/regression-lf.txt": "3403bb6603dcae8cd05569254d0e781401b0ee4b6c5fac488af26d22f94f43cc",
+    ".harness/logs/phase-4-7-1/regression.json": "b725df56d64ffc72be7721a2605bea445f5d8b240a05635293dc79053f79c42f",
+    ".harness/logs/phase-4-7-1/regression.txt": "1db8ae1a275aeebeb4e5e38f949e1644d453b42130850e2a627774977177c04e",
+    ".harness/logs/phase-4-7-1/run1/1-empty-1.json": "3f1d2a88e236d1da7f3fe2adf0a3703b2d4fcda4f8c04ab4de7b8db841258321",
+    ".harness/logs/phase-4-7-1/run1/1-historical-1.json": "ee3a8cd41b200c5109822bf270f0898eca1d1aafd48eb40e59ae0ca965c19166",
+    ".harness/logs/phase-4-7-1/run1/1-historical-2.json": "a3bc0fbee0f9b72c38d0a7c7e76214818685300a7218028f25f6939dfba0af23",
+    ".harness/logs/phase-4-7-1/run1/1-v1-1.json": "129d2cc33458f71997c23103d1fde5a2b0f9804ad7d18e3eaa3960cd66c6db34",
+    ".harness/logs/phase-4-7-1/run1/1-v1-2.json": "3568118b735201fadda594b0e65365a1d704ec3d8185f9ee041c5d05f8ef8491",
+    ".harness/logs/phase-4-7-1/run1/2-empty-1.json": "3eed0601b9feaf4ce85b7c4e5cde3a9ffe0ae37d9e0642d1a35b8f21e63daf9d",
+    ".harness/logs/phase-4-7-1/run1/2-empty-2.json": "a421b3748218c16707775a1d90801f5dcc34964ae359455ff6042c1075c97a80",
+    ".harness/logs/phase-4-7-1/run1/2-historical-1.json": "b3454420c9b4036b4d7f1175af777f50c3c081aa34a9dfac824dd95afa762ebe",
+    ".harness/logs/phase-4-7-1/run1/2-historical-2.json": "818738b8917669979c191f1a008e7bada8de030e79ff924866458988586d78d8",
+    ".harness/logs/phase-4-7-1/run1/2-v1-1.json": "59ff99ac28d03188ce83801a3aeb79897f22ced56718a9be0388cf881239f840",
+    ".harness/logs/phase-4-7-1/run1/browser.json": "2f41f7bd8afc7d83fecb441b32e9cbdf982fb2725f5fba7dec2682610d2aacb8",
+    ".harness/logs/phase-4-7-1/run1/empty.png": "3878570f4a62a0d65f57cf1754e0269e56ec797f4e36e26b44c172eb6e800401",
+    ".harness/logs/phase-4-7-1/run1/errors.log": "473623798122223a469f717c320820cac17ccbea3c18d2253d37ae5ec248aefd",
+    ".harness/logs/phase-4-7-1/run1/historical.png": "bb201c590e1cc328d121036cb9c2a409f7e83cbccec16386e6b86526dd278fd9",
+    ".harness/logs/phase-4-7-1/run1/original.mjs": "dd4666b557069b18fe23d5ff27c689c3eda8d225781abd7d742853fa7af5f74a",
+    ".harness/logs/phase-4-7-1/run1/os.jsonl": "3f63789619834f1ace8aac2cec20a6f50bc9278c658fa8dd7688e2b4a1a01f82",
+    ".harness/logs/phase-4-7-1/run1/run.log": "837cb2885f17ae867ef2eeff01d276c6d72788679c8f8af2851690c36e3a271a",
+    ".harness/logs/phase-4-7-1/run1/v1.png": "7a90699c5486bb9d58965d723b6613319727a1dad2b3933f22f903fd2c127b8a",
+    ".harness/logs/phase-4-7-1/run2/1-empty-1.json": "d58a97447473eaeb94043f4a5567b0a2558985cca6fda2dc547a45b71de2ceb6",
+    ".harness/logs/phase-4-7-1/run2/1-historical-1.json": "0a1eec166dd6fa30758814e6d61759319120320e96e1d4291e09fdcd265063ad",
+    ".harness/logs/phase-4-7-1/run2/1-v1-1.json": "c2372d6339919ab6389dc2f4d40e836ac4826dbb945d3b7192227037d7bf2434",
+    ".harness/logs/phase-4-7-1/run2/2-empty-1.json": "be81fae66f13580f7487fcc73382eb7cb7bcb224eddaf5614ee2238e7ab13acd",
+    ".harness/logs/phase-4-7-1/run2/2-historical-1.json": "1703ca414ea25adc341f64fd3409add019d2da6c8e46b7d52500d6be29676add",
+    ".harness/logs/phase-4-7-1/run2/2-v1-1.json": "9626300f6da138d0e0c3a61a447e311d2124a835516484fd4218dee222c789f6",
+    ".harness/logs/phase-4-7-1/run2/3-empty-1.json": "17786fb3a9e42af18875c6c27fa56f1f29c281ee562e478d8146ccc2b12a46ba",
+    ".harness/logs/phase-4-7-1/run2/3-historical-1.json": "32e5f191172651803e9fd34daffcbdc9fe544a7f9096d6407e48b3ccfccb250c",
+    ".harness/logs/phase-4-7-1/run2/3-v1-1.json": "fa1c411f3de854633e23c3db87bd6c12e4f3c9b5d763f79336a3d9a04277702d",
+    ".harness/logs/phase-4-7-1/run2/browser.json": "2f41f7bd8afc7d83fecb441b32e9cbdf982fb2725f5fba7dec2682610d2aacb8",
+    ".harness/logs/phase-4-7-1/run2/empty.png": "3878570f4a62a0d65f57cf1754e0269e56ec797f4e36e26b44c172eb6e800401",
+    ".harness/logs/phase-4-7-1/run2/errors.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".harness/logs/phase-4-7-1/run2/historical.png": "dd493028afc8bf9afa9708caf47378b3f6bfb22ebe3fba340d3506f7cb2a6bfe",
+    ".harness/logs/phase-4-7-1/run2/original.mjs": "015681143f9deed80f56567520ad275fe479ad9bdbabb0aeaa3cfb7a298107fa",
+    ".harness/logs/phase-4-7-1/run2/os.jsonl": "35ff8278e040ae3f4b1d6f7350545c1395bfb467eca2f337ce0d4fda9034f51e",
+    ".harness/logs/phase-4-7-1/run2/profile-empty.json": "37e92ffc2d070488803c2cc931db926ca7d692b1a4c3172f33e91e6bfe4e8e2f",
+    ".harness/logs/phase-4-7-1/run2/profile-historical.json": "e90cfcb26160534a0a5f4635141527f3aba8b26a366aefea2565fd2523aae1e2",
+    ".harness/logs/phase-4-7-1/run2/profile-v1.json": "b6f2c2c88230ae3b768804759abcf0dd083f298e961651156452d2c7d2e06968",
+    ".harness/logs/phase-4-7-1/run2/run.log": "20205b1c01696a97a8c12c6fbd5c5975aa093a13da49069a4749b288faeb5b57",
+    ".harness/logs/phase-4-7-1/run2/v1.png": "5a4ae382d82b6106ab6ea7874b8eaa3a080adc896d22de1286b1a22267518b57",
+    ".harness/logs/phase-4-7-1/run3/3-empty-1.json": "474119904b800fcdc280fe494080f093df669c2f8f9c1697809d78e15944cbc7",
+    ".harness/logs/phase-4-7-1/run3/3-historical-1.json": "0829e88bcddb8d9d656825381ce9940c2f5e7853a0e61a86b906ae89bb8d3c83",
+    ".harness/logs/phase-4-7-1/run3/browser.json": "2f41f7bd8afc7d83fecb441b32e9cbdf982fb2725f5fba7dec2682610d2aacb8",
+    ".harness/logs/phase-4-7-1/run3/errors.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".harness/logs/phase-4-7-1/run3/os.jsonl": "1bb5844f3d1a4e47b608297b1e2f3e98d9142b529e8b831d4150424241cf2cf4",
+    ".harness/logs/phase-4-7-1/run3/profile-empty.json": "f0ef7332221e87ffa70854efd1a290cbef34e0f89ae8a69ff4b6aef81f46b1f8",
+    ".harness/logs/phase-4-7-1/run3/profile-historical.json": "a392ba0e928cc17fd7080cf3ef837cd0695eb34f5034721559c342ef029a4909",
+    ".harness/logs/phase-4-7-1/run3/profile-v1.json": "5317a279dab6ec9c08673e4dfca794542334078ee6eb717803d09425d2cf3d8a",
+    ".harness/logs/phase-4-7-1/run3/run.log": "3cb6aa6b970c1faff47b57496069f5bc2a13334ceb5f6b19760386c9a3a0fac4",
+    ".harness/logs/phase-4-7-1/run4/3-historical-1.json": "642c82a1d56d97dcdbc6093d6d7fb9dcdccb3930cdbbb88ea4a85483bdb286bd",
+    ".harness/logs/phase-4-7-1/run4/browser.json": "2f41f7bd8afc7d83fecb441b32e9cbdf982fb2725f5fba7dec2682610d2aacb8",
+    ".harness/logs/phase-4-7-1/run4/errors.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".harness/logs/phase-4-7-1/run4/os.jsonl": "d48f9ceb2900c96c06486359c2f7a8aede823d6c49e62f0420dfb779bcd688be",
+    ".harness/logs/phase-4-7-1/run4/run.log": "4902b82bc643c7afa6a7f8a06ee71b4b9ffba0a24499aa58df8ab3d8c41370be",
+    ".harness/logs/phase-4-7-1/summary.json": "a614f1777afee3b3550b60eb335706b4a60f077a5bbcec46fc386ffa5f508c98",
+    ".harness/logs/phase-4-7-1/tests-crlf.txt": "543912c636d67b0d7f78af111d5f515f303163e1def9622d72d77bfca5bdcb05",
+    ".harness/logs/phase-4-7-1/tests-lf.txt": "a69c0d972ee0a514796cf5f983ce0cf0c70230dad408b79e2a75f8c9dcbefd8e",
+    ".harness/logs/phase-4-7-1/v1-historical.json": "9a071fd91c54f59f3e9e1f151020b2e4a4c2a1b57e8067fe5a188310abdc7ac3",
+    ".harness/logs/phase-4-7-1/v1-historical.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".harness/logs/phase-4-7-1/v1.json": "649a6fe08391e919895f8c7cde933631b6dfe27d76c1ef65a0fc96ccf5e51671",
+    ".harness/logs/phase-4-7-1/v1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".harness/logs/phase-4-7-1/wake.txt": "7f6beadcc6ae9b44bf7436ebf82166f4c08573e063d03466227d018c87a41537",
+    "AGENTS.md": "4fc24ba14584af74e82e546bfa7e1718f7a3587dc5a9784ff75f1e8e6f7b70e6",
+    "PROJECT_STATE.md": "4fbb0257e9ce7cb694aae1bf7a16e5c25048d270fc661630f9fe72e5cf2e17c2",
+    "docs/gt3_physics_v3_human_like_input_validation.md": "0868ac854f680192c38a02b1f3a7e0de8ca79a19fd5f4c30957e646f941636c0",
+    "docs/gt3_physics_v3_human_release_decision.md": "59b11dc45003ff121ac8b6d33bfcb752b9ec630073cd782ba14824741d3cf66f",
+    "docs/gt3_physics_v3_phase_4_7_1.md": "69fd355593f9c0f0bd5015ef996c34ac20ad1fff71f0ac31a46a59a7c31e42b5",
+    "docs/gt3_physics_v3_private_access_guide.md": "4b351a7b53db8b9cd1650190ecc0c87e7cfd628e960b1684d72cd2ee97e5fa7c",
+    "docs/gt3_physics_v3_raf_distribution.svg": "14d5936d700cdce6b70aea0ee3e6e02b6138c3e088e98af4cead558cc489d9f1",
+    "docs/gt3_physics_v3_raf_environment_qualification.md": "aed4379099ac1b63320186f5346907687bd018826906938d155acab9aaa34d02",
+    "docs/gt3_physics_v3_two_player_realtime_validation.md": "098ba980e2ad4495edc58ddd460b48528b9b1338b091c30a9a656d8b72c79200",
+    "package-lock.json": "1d6014d8b4be73fa9f89199706add795dde0edb3ed9b95b8a5daa6c8187596ae",
+    "package.json": "d188de4ec667935a5e576e0d9e4918047113541beab72a5300fcc3ad3908975f",
+    "qualification/analyze.mjs": "a8f4d059aff104dd2a44e331bd383417f50a3e942d41993de15561977f45c964",
+    "qualification/browser-tests.mjs": "349d42ed1a223ba85071594ed41239ec4853de3c2d0b4529ee1cb2874b253784",
+    "qualification/chart.mjs": "bbe51ca7fad6168ac90fa3d153b4aa3c7b84acb02c27e19be8c49bd768b06438",
+    "qualification/desktop.ps1": "16eda6878f9e2ec8d0ecc2397e4ad47db27cd951c3572452e4ba0790564fca08",
+    "qualification/foundation.mjs": "7318ea9ad9ec14a017abe48f531315897904e6c29766e62814d9fd09028c28ed",
+    "qualification/keyboard.mjs": "1608904e5d95350463db8b9c33d77e884134712e6662840b41d730c739212c49",
+    "qualification/preflight.mjs": "013a54b7bd7cea437c587dce8267e976149421b1b0e64062b64432f52e1b03e5",
+    "qualification/reference.mjs": "b608cb8769f596e9dd90e4f598663329490c4f442695ae9dff4f49d5cd820026",
+    "qualification/verify.mjs": "dcdf6b8004706621cece0f4ea342f722b07f3a422d87cabe268fd9a0cb8ec6aa",
+    "scripts/browser_pacing_probe.js": "0ff2f9ff770b13b08519ac8ed1ad437cd0167e9f510a6fa8126a4ac3d2a0aa7b",
+    "scripts/profile_gt3_v2_quick_race.js": "4d912ec1b6dda8eb41d6d4be4a289a019f7e62f23df8eab533ca2dcdc8ea203d",
+    "src/physics/v3/experiment.js": "68e1b648d86b060f1b0d68cd3998517f5421470cb70bab5d442a8508de5cb8b8",
+    "src/physics/v3/parameters.js": "5558ac6146c924c05ca9b95bfdeb23943be217a5ec3b096ed7945752905c5e59",
+    "src/physics/v3/tire.js": "a76eb4751c840c02ac62c694ef7bc117e2b16f06c43846e1af5eb1722e826bbb",
+    "src/physics/v3/vehicle.js": "544e03d36fd95311acbdb589b3f514f4949c1d71666b6fc61e0e5c07426db0fd"
+  }
+}

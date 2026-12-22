@@ -1,0 +1,1 @@
+{"name":"quick-grid-v3-private-lab","private":true,"type":"module","version":"4.7.2","engines":{"node":">=24"},"scripts":{"test":"node --test test/*.test.mjs","start":"node server.mjs"},"dependencies":{"ws":"8.23.4"}}

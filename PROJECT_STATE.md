@@ -1,5 +1,17 @@
 # Estado do projeto
 
+## Fase 4.7.2 — recuperação seletiva
+
+- Inventário parcial e backup local verificado. Critérios registrados antes dos testes. Próxima etapa integra a fundação recuperada sem mudar V1 ou V2.
+
+## Fase 4.7.1 — qualificação parcial na referência 4.1.0
+
+22/12/2026. Branch indicada `codex/gt3-physics-v3-phase-4-1-0`, HEAD `643156c9`. A revisão posterior reportada em `61a82bd`, suas alterações locais, o laboratório integrado e o manifesto final não estão nesta árvore. Não reconstruir a versão ausente. O [relatório da fase](docs/gt3_physics_v3_phase_4_7_1.md) e as [evidências](docs/gt3_physics_v3_phase_4_7_1_evidence.json) separam os resultados históricos dos obtidos aqui. Continuidade local em `.harness/logs/phase-4-7-1/continuity.json`.
+
+Chrome visível com nove janelas válidas. Página vazia, V1 e V2 histórica tiveram RAF p95 de 16,8 ms contra o limite de 16,7 ms. Contribuição ambiental parcial. Foram confirmados 40 cenários V1 com hash oficial, 141 testes com finais de linha originais, 170 simulações da fundação, gate de 426 verificações e build, persistência e rollback históricos. A validação de 216 eventos WASD ocorreu sem veículo. Faltam a versão posterior, qualificação de RAF V3, dirigibilidade, corrida em tempo real e auditoria da instalação segregada. Serviço experimental desligado.
+
+**V3_RAF_GATE=FAIL**, **V3_LEVEL_A=PASS** (histórico), **V3_LEVEL_B=BLOCKED**, **V3_LEVEL_C=NOT_AUTHORIZED**, **V3_HUMAN_ACCEPTANCE=NOT_TESTED**, **READY_FOR_PROMOTION_REVIEW=NO**, **DEFAULT_PHYSICS=V1**.
+
 ## Fase 4.1.0 — pneus, aderência combinada e split-µ da V3
 
 Reproduzidos exatamente os quatro ensaios originais de aceleração em curva e frenagem assimétrica. A saturação traseira precedeu a deriva molhada. No split-µ, o momento de guinada por força longitudinal assimétrica precedeu a rotação e o bloqueio medido após o contato. A sonda `4.1.0-grip-reserve-probe-1` reduziu os picos dos episódios-alvo molhados, mas deixou o carro a 32,90 km/h ao fim da janela de parada e introduziu uma rotação em curva seca reservada. Sonda rejeitada. Fingerprint `4fdd7de78cee9be6d2e7ae2212d9fb5c3753191f8d3e1d933b6ecc6914a8862c`.

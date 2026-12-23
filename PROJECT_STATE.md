@@ -12,6 +12,8 @@
 
 - Quinze janelas com foco confirmado deram p95 de 16,8 ms. Limite de 16,7 ms reprovado e complemento apenas diagnóstico. Acesso humano bloqueado. Procedimento privado documentado sem abrir túnel. Próxima ação confere a volta integral, regressões e manifesto.
 
+- [Relatório 4.7.2](docs/gt3_physics_v3_phase_4_7_2.md) e manifesto público conferidos. Volta completa em Chrome com 13.637 intervalos e p95 de 16,8 ms. Regressão V2 passou isolada após pausas sob concorrência. Nível A disponível, B bloqueado e C sem autorização. V1 padrão. Próxima ação investiga instabilidade split sem ABS e repete desempenho e segurança antes de qualquer acesso humano.
+
 ## Fase 4.7.1 — qualificação parcial na referência 4.1.0
 
 22/12/2026. Branch indicada `codex/gt3-physics-v3-phase-4-1-0`, HEAD `643156c9`. A revisão posterior reportada em `61a82bd`, suas alterações locais, o laboratório integrado e o manifesto final não estão nesta árvore. Não reconstruir a versão ausente. O [relatório da fase](docs/gt3_physics_v3_phase_4_7_1.md) e as [evidências](docs/gt3_physics_v3_phase_4_7_1_evidence.json) separam os resultados históricos dos obtidos aqui. Continuidade local em `.harness/logs/phase-4-7-1/continuity.json`.

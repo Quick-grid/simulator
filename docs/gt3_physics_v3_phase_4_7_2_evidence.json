@@ -1,0 +1,1616 @@
+{
+  "phase": "4.7.2",
+  "date": "2026-12-22",
+  "base": "643156c9f79281a1811e0a690c22eacae108622b",
+  "runtimeCommit": "f23215404c0b3a0074dfa905fbc058d467dde0ae",
+  "priorCheckpoint": "61a82bd",
+  "priorManifest": {
+    "expected": "c219d970c517d93caa19a237b8889c3daeaefcd51f91f1c4118fc58869ae519c",
+    "observed": null
+  },
+  "preserved471": {
+    "files": 129,
+    "verified": true
+  },
+  "identity": {
+    "protocol": 472,
+    "revision": "4.7.2-rebuilt-1",
+    "calibration": "992-estimates-no-abs-1",
+    "supportsTraining": false,
+    "track": "7ad019e3789de3e44aa89f47c0d93d4733387f6cd6b6446ec7ca2dd597947103",
+    "fingerprint": "85e0a517c81e6a8eaf3c1fc9adb125ce05162a9e839381b5fa5e4f675a950683"
+  },
+  "status": {
+    "V3_SOURCE_RECOVERY": "PARTIAL",
+    "V3_RECONSTRUCTION": "PARTIAL",
+    "V3_ENGINE": "PASS",
+    "V3_TRANSMISSION": "PASS",
+    "V3_GEAR_SHIFT": "PASS",
+    "V3_DIFFERENTIAL": "PASS",
+    "V3_AERODYNAMICS": "PASS",
+    "V3_TIRE_DYNAMICS": "PARTIAL",
+    "V3_TRACTION_CONTROL": "PASS",
+    "V3_BRAKE_QUALIFICATION": "FAIL",
+    "V3_EXPERIMENTAL_BRAKING": "FAIL",
+    "V3_INTEGRATED_PHYSICS": "FAIL",
+    "V3_DETERMINISM": "PASS",
+    "V3_OFFLINE_PERFORMANCE": "PASS",
+    "V3_HISTORICAL_RAF_GATE": "FAIL",
+    "V3_COMPLEMENTARY_PERFORMANCE_PROTOCOL": "PROPOSED",
+    "V3_COMPLEMENTARY_PERFORMANCE_GATE": "NOT_AUTHORIZED",
+    "V3_HUMAN_LIKE_INPUT_VALIDATION": "PASS",
+    "V3_SOLO_RUNTIME": "AVAILABLE",
+    "V3_MULTIPLAYER_RUNTIME": "AVAILABLE",
+    "V3_REALTIME_MULTIPLAYER": "PASS",
+    "V3_NETWORK_SYNCHRONIZATION": "PASS",
+    "V3_SECURITY": "BLOCKED",
+    "V3_TWO_PHYSICAL_COMPUTERS": "NOT_TESTED",
+    "V3_PRIVATE_ACCESS": "BLOCKED",
+    "V3_TELEMETRY": "PASS",
+    "V3_REPLAY": "PASS",
+    "V3_REMOTE_BACKUP": "COMPLETE",
+    "V3_LEVEL_A": "PASS",
+    "V3_LEVEL_B": "BLOCKED",
+    "V3_LEVEL_C": "NOT_AUTHORIZED",
+    "V3_HUMAN_ACCEPTANCE": "NOT_TESTED",
+    "READY_FOR_SOLO_HUMAN_TEST": "NO",
+    "READY_FOR_TWO_PLAYER_HUMAN_TEST": "NO",
+    "READY_FOR_PROMOTION_REVIEW": "NO",
+    "DEFAULT_PHYSICS": "V1"
+  },
+  "scope": {
+    "runtime": "isolated automation only",
+    "humanLike": "minimum dry 2/4/8 without extra delay",
+    "sensitivity": "FAIL all three delayed profiles and both hard slides",
+    "security": "local checks passed, external transport blocked",
+    "remoteBackup": "source, tests and sanitized reports only",
+    "complementary": "diagnostic only",
+    "training": false,
+    "productionChanges": false
+  },
+  "mechanical": {
+    "checks": 12,
+    "shaftCombinations": 288,
+    "benchRpm": [
+      8171.529685359018,
+      8145.407428425226,
+      8132.1352471554455
+    ],
+    "launchErrorM": [
+      0.04945145834,
+      0.02414174128,
+      0.01077859468,
+      0.0037112552
+    ],
+    "geometry": {
+      "points": 44000,
+      "diff": 0
+    }
+  },
+  "driving": {
+    "brakes": [
+      {
+        "wet": false,
+        "split": false,
+        "pass": true,
+        "x": 33.02719574268229,
+        "y": 0,
+        "beta": 0,
+        "peakYaw": 0,
+        "peakY": 0,
+        "pathM": 33.02719574268229,
+        "yaw": 0,
+        "ticks": 155
+      },
+      {
+        "wet": false,
+        "split": true,
+        "pass": false,
+        "x": 37.56026462792509,
+        "y": -1.1958382602819961,
+        "beta": 70.66562054316188,
+        "peakYaw": 5.647406238363721,
+        "peakY": 1.3040768761730301,
+        "pathM": 37.61584496615266,
+        "yaw": -5.647406238363721,
+        "ticks": 173
+      },
+      {
+        "wet": true,
+        "split": false,
+        "pass": true,
+        "x": 47.23899754197951,
+        "y": 0,
+        "beta": 0,
+        "peakYaw": 0,
+        "peakY": 0,
+        "pathM": 47.23899754197951,
+        "yaw": 0,
+        "ticks": 227
+      },
+      {
+        "wet": true,
+        "split": true,
+        "pass": false,
+        "x": 52.88589065603949,
+        "y": -2.3025662302477494,
+        "beta": 73.17939171282076,
+        "peakYaw": 6.922566607447295,
+        "peakY": 2.3025662302477494,
+        "pathM": 53.08768389021311,
+        "yaw": -6.922566607447295,
+        "ticks": 233
+      }
+    ],
+    "trials": [
+      {
+        "hz": 8,
+        "delay": 0,
+        "target": 24,
+        "wet": false,
+        "slow": false,
+        "hash": "c09037ee98cba4b0983abfac7bec3763298ce9cd4b2da1dc6b3630485c0b7759",
+        "maxBeta": 0.04945635993236743,
+        "edges": 598,
+        "peak": 88.98444477113081,
+        "ticks": 13030,
+        "progress": 4312.030617901627,
+        "exits": 0,
+        "lap": {
+          "ticks": 12928,
+          "valid": true
+        },
+        "mean": 71.4810908263048
+      },
+      {
+        "hz": 4,
+        "delay": 0,
+        "target": 23,
+        "wet": false,
+        "slow": false,
+        "hash": "3c87f8abb222f0fc93c1881719d9be52dee8611e67315291dab07caa97d84490",
+        "maxBeta": 0.044231204441505675,
+        "edges": 428,
+        "peak": 86.20747693552056,
+        "ticks": 13296,
+        "progress": 4312.110801747006,
+        "exits": 0,
+        "lap": {
+          "ticks": 13194,
+          "valid": true
+        },
+        "mean": 70.05234154462646
+      },
+      {
+        "hz": 2,
+        "delay": 0,
+        "target": 20,
+        "wet": false,
+        "slow": false,
+        "hash": "7d3ec5b20c9656e86912dc1c25d719aa36e6432916ad2da8f84e4a2e91e27657",
+        "maxBeta": 0.06922100364339455,
+        "edges": 286,
+        "peak": 75.55973395862985,
+        "ticks": 14519,
+        "progress": 4312.104477133126,
+        "exits": 0,
+        "lap": {
+          "ticks": 14417,
+          "valid": true
+        },
+        "mean": 64.15142689308873
+      },
+      {
+        "hz": 8,
+        "delay": 150,
+        "target": 23,
+        "wet": false,
+        "slow": false,
+        "hash": "dd004a2ef031907dd573f7045d0be03f5f14338e2e7bdb96e835ec23c0f0372f",
+        "maxBeta": 0.7175523838604765,
+        "edges": 331,
+        "peak": 89.09264190677105,
+        "ticks": 10362,
+        "progress": 3032.7813847232546,
+        "exits": 3,
+        "mean": 63.219530891741265
+      },
+      {
+        "hz": 4,
+        "delay": 250,
+        "target": 21,
+        "wet": false,
+        "slow": false,
+        "hash": "dbec3cc92f0b5089434430305dc817b2ec7be77f647d0a9bb295b63e0c576723",
+        "maxBeta": 1.4923813935805958,
+        "edges": 29,
+        "peak": 85.37736300515907,
+        "ticks": 2443,
+        "progress": 553.8567721256543,
+        "exits": 2,
+        "mean": 48.969735071281754
+      },
+      {
+        "hz": 2,
+        "delay": 350,
+        "target": 20,
+        "wet": false,
+        "slow": false,
+        "hash": "e4811ff9976efa3a4ed05aba6b4436a4db0579c1d8a591725e06ff698a73c5b6",
+        "maxBeta": 0.18309938695333733,
+        "edges": 19,
+        "peak": 84.1816977775681,
+        "ticks": 1992,
+        "progress": 485.98178715933125,
+        "exits": 1,
+        "mean": 52.69682029438531
+      },
+      {
+        "hz": 8,
+        "delay": 0,
+        "target": 20,
+        "wet": true,
+        "slow": false,
+        "hash": "72716c8a3f85718df9671018297fc739be4293b7c83ebc7a040f504c9f30f738",
+        "maxBeta": 0.09214372224296573,
+        "edges": 812,
+        "peak": 74.51259918932166,
+        "ticks": 14428,
+        "progress": 4311.95321012377,
+        "exits": 0,
+        "lap": {
+          "ticks": 14322,
+          "valid": true
+        },
+        "mean": 64.55377691895858
+      },
+      {
+        "hz": 8,
+        "delay": 0,
+        "target": 24,
+        "wet": false,
+        "slow": true,
+        "hash": "c09037ee98cba4b0983abfac7bec3763298ce9cd4b2da1dc6b3630485c0b7759",
+        "maxBeta": 0.04945635993236743,
+        "edges": 598,
+        "peak": 88.98444477113081,
+        "ticks": 13030,
+        "progress": 4312.030617901627,
+        "exits": 0,
+        "lap": {
+          "ticks": 12928,
+          "valid": true
+        },
+        "mean": 71.4810908263048
+      }
+    ]
+  },
+  "recovery": [
+    {
+      "wet": false,
+      "scenario": "countersteer",
+      "recovered": true,
+      "peakBeta": 0.10239886720593026,
+      "finalLateral": -2.2597735930357024,
+      "finalSpeed": 11.240172302350693,
+      "exits": 0
+    },
+    {
+      "wet": false,
+      "scenario": "return",
+      "recovered": true,
+      "peakBeta": 0.04944565451226234,
+      "finalLateral": 11.191690624881183,
+      "finalSpeed": 7.558596283958383,
+      "exits": 1
+    },
+    {
+      "wet": false,
+      "scenario": "hard-slide",
+      "recovered": false,
+      "peakBeta": 0.4244721989419874,
+      "finalLateral": -15.466098146243635,
+      "finalSpeed": 10.12120304834601,
+      "exits": 1
+    },
+    {
+      "wet": true,
+      "scenario": "countersteer",
+      "recovered": true,
+      "peakBeta": 0.10571141932666082,
+      "finalLateral": -6.990850568167756,
+      "finalSpeed": 11.165990539261081,
+      "exits": 0
+    },
+    {
+      "wet": true,
+      "scenario": "return",
+      "recovered": true,
+      "peakBeta": 0.03399021308423586,
+      "finalLateral": 10.837350494901845,
+      "finalSpeed": 7.531326069585775,
+      "exits": 1
+    },
+    {
+      "wet": true,
+      "scenario": "hard-slide",
+      "recovered": false,
+      "peakBeta": 0.4280756754731494,
+      "finalLateral": -15.416428925185302,
+      "finalSpeed": 7.223321950584413,
+      "exits": 1
+    }
+  ],
+  "offline": {
+    "first": [
+      {
+        "n": 10,
+        "p50": 0.2310000000000514,
+        "p95": 0.40850000000000364,
+        "p99": 0.6073000000000093,
+        "max": 0.902499999999975,
+        "samples": 720
+      },
+      {
+        "n": 20,
+        "p50": 0.3836000000000013,
+        "p95": 0.5485999999999649,
+        "p99": 0.8147999999999911,
+        "max": 1.0465000000000373,
+        "samples": 720
+      }
+    ],
+    "reference": [
+      {
+        "n": 10,
+        "reference": true,
+        "p50": 0.5960000000000036,
+        "p95": 1.3348000000000866,
+        "p99": 2.7595000000000027,
+        "max": 4.392399999999952,
+        "samples": 720
+      },
+      {
+        "n": 20,
+        "reference": true,
+        "p50": 0.736699999999928,
+        "p95": 1.6540999999999713,
+        "p99": 2.49369999999999,
+        "max": 3.8070000000000164,
+        "samples": 720
+      }
+    ],
+    "paired": [
+      {
+        "n": 10,
+        "reference": false,
+        "p50": 0.2999999999999545,
+        "p95": 0.7184999999999491,
+        "p99": 1.727899999999977,
+        "max": 12.351499999999987,
+        "samples": 720
+      },
+      {
+        "n": 20,
+        "reference": false,
+        "p50": 0.403699999999958,
+        "p95": 0.8175999999999704,
+        "p99": 1.1003000000000611,
+        "max": 2.5597000000000207,
+        "samples": 720
+      }
+    ]
+  },
+  "race": {
+    "elapsed": 229.104,
+    "compared": 4510,
+    "mismatches": 0,
+    "plans": [
+      [
+        [
+          13030,
+          true,
+          0,
+          4312.030617901627
+        ]
+      ],
+      [
+        [
+          13528,
+          true,
+          0,
+          4311.838442014271
+        ],
+        [
+          12708,
+          true,
+          0,
+          4312.246675083001
+        ]
+      ]
+    ],
+    "overtake": true,
+    "players": [
+      {
+        "slot": 0,
+        "done": 13030,
+        "lap": {
+          "ticks": 12928,
+          "valid": true
+        },
+        "hits": 0,
+        "phase": "finished",
+        "age95": 1,
+        "frames": 13030,
+        "marks": [
+          120
+        ],
+        "errors": []
+      },
+      {
+        "slot": 0,
+        "done": 13528,
+        "lap": {
+          "ticks": 13426,
+          "valid": true
+        },
+        "hits": 0,
+        "phase": "finished",
+        "age95": 1,
+        "frames": 13528,
+        "marks": [
+          120
+        ],
+        "errors": []
+      },
+      {
+        "slot": 1,
+        "done": 12708,
+        "lap": {
+          "ticks": 12575,
+          "valid": true
+        },
+        "hits": 0,
+        "phase": "finished",
+        "age95": 1,
+        "frames": 12708,
+        "marks": [
+          120
+        ],
+        "errors": []
+      }
+    ],
+    "lobby": true,
+    "closed": true
+  },
+  "replay": [
+    {
+      "checks": 13030,
+      "players": 1,
+      "physicsP95": 0.1053000000101747,
+      "serializationP95": 0.22299999999813735,
+      "backlogs": 0,
+      "age95": 1,
+      "arrivalInterval95": 63
+    },
+    {
+      "checks": 26236,
+      "players": 2,
+      "physicsP95": 0.24880000000121072,
+      "serializationP95": 0.5560000000041327,
+      "backlogs": 0,
+      "leadChange": 345,
+      "age95": 1,
+      "arrivalInterval95": 63
+    }
+  ],
+  "impact": {
+    "tick": 117,
+    "hits": [
+      1,
+      1
+    ],
+    "equal": true,
+    "errors": []
+  },
+  "network": [
+    {
+      "rtt": 0,
+      "seen": 108,
+      "dropped": 5,
+      "received": 103,
+      "age95": 16,
+      "ageAtPoll95": 78,
+      "correction95": 0.05891661498276809,
+      "compared": 110,
+      "diff": 0
+    },
+    {
+      "rtt": 30,
+      "seen": 110,
+      "dropped": 5,
+      "received": 105,
+      "age95": 32,
+      "ageAtPoll95": 94,
+      "correction95": 0.07119700952806027,
+      "compared": 112,
+      "diff": 0
+    },
+    {
+      "rtt": 60,
+      "seen": 107,
+      "dropped": 5,
+      "received": 102,
+      "age95": 48,
+      "ageAtPoll95": 95,
+      "correction95": 0.052460503485344874,
+      "compared": 109,
+      "diff": 0
+    },
+    {
+      "rtt": 100,
+      "seen": 110,
+      "dropped": 5,
+      "received": 105,
+      "age95": 63,
+      "ageAtPoll95": 123,
+      "correction95": 0.04871332233977255,
+      "compared": 112,
+      "diff": 0
+    },
+    {
+      "rtt": 150,
+      "seen": 108,
+      "dropped": 5,
+      "received": 103,
+      "age95": 94,
+      "ageAtPoll95": 155,
+      "correction95": 0.06744921554892322,
+      "compared": 110,
+      "diff": 0
+    }
+  ],
+  "downloads": [
+    {
+      "source": "repeat/download-solo0",
+      "slot": 0,
+      "frames": 1009,
+      "networkRows": 336,
+      "incidentCount": 1
+    },
+    {
+      "source": "confirmed/download-p10",
+      "slot": 0,
+      "frames": 1018,
+      "networkRows": 339,
+      "incidentCount": 1
+    },
+    {
+      "source": "confirmed/download-p11",
+      "slot": 1,
+      "frames": 1052,
+      "networkRows": 351,
+      "incidentCount": 0
+    },
+    {
+      "source": "repeat/download-p20",
+      "slot": 0,
+      "frames": 1008,
+      "networkRows": 335,
+      "incidentCount": 0
+    },
+    {
+      "source": "repeat/download-p21",
+      "slot": 1,
+      "frames": 1026,
+      "networkRows": 341,
+      "incidentCount": 1
+    }
+  ],
+  "raf": {
+    "attempts": [
+      {
+        "dir": "visual",
+        "key": "1-empty",
+        "valid": true,
+        "firstBuild": false,
+        "focus": true,
+        "os": 5,
+        "document": true,
+        "raf95": 16.8
+      },
+      {
+        "dir": "visual",
+        "key": "1-p1",
+        "valid": true,
+        "firstBuild": true,
+        "focus": true,
+        "os": 5,
+        "document": true,
+        "raf95": 16.8
+      },
+      {
+        "dir": "visual",
+        "key": "1-p2",
+        "valid": true,
+        "firstBuild": true,
+        "focus": true,
+        "os": 5,
+        "document": true,
+        "raf95": 16.8
+      },
+      {
+        "dir": "visual",
+        "key": "1-solo",
+        "valid": true,
+        "firstBuild": true,
+        "focus": true,
+        "os": 5,
+        "document": true,
+        "raf95": 16.8
+      },
+      {
+        "dir": "visual",
+        "key": "1-v1",
+        "valid": true,
+        "firstBuild": false,
+        "focus": true,
+        "os": 5,
+        "document": true,
+        "raf95": 16.8
+      },
+      {
+        "dir": "visual",
+        "key": "2-empty",
+        "valid": true,
+        "firstBuild": false,
+        "focus": true,
+        "os": 6,
+        "document": true,
+        "raf95": 16.8
+      },
+      {
+        "dir": "visual",
+        "key": "2-p1",
+        "valid": true,
+        "firstBuild": false,
+        "focus": true,
+        "os": 5,
+        "document": true,
+        "raf95": 16.8
+      },
+      {
+        "dir": "visual",
+        "key": "2-p2",
+        "valid": true,
+        "firstBuild": false,
+        "focus": true,
+        "os": 5,
+        "document": true,
+        "raf95": 16.8
+      },
+      {
+        "dir": "visual",
+        "key": "2-solo",
+        "valid": true,
+        "firstBuild": false,
+        "focus": true,
+        "os": 6,
+        "document": true,
+        "raf95": 16.8
+      },
+      {
+        "dir": "visual",
+        "key": "2-v1",
+        "valid": true,
+        "firstBuild": false,
+        "focus": true,
+        "os": 5,
+        "document": true,
+        "raf95": 16.8
+      },
+      {
+        "dir": "visual",
+        "key": "3-empty",
+        "valid": true,
+        "firstBuild": false,
+        "focus": true,
+        "os": 4,
+        "document": true,
+        "raf95": 16.8
+      },
+      {
+        "dir": "visual",
+        "key": "3-p1",
+        "valid": true,
+        "firstBuild": false,
+        "focus": true,
+        "os": 3,
+        "document": true,
+        "raf95": 16.8
+      },
+      {
+        "dir": "visual",
+        "key": "3-p2",
+        "valid": true,
+        "firstBuild": false,
+        "focus": true,
+        "os": 4,
+        "document": true,
+        "raf95": 16.8
+      },
+      {
+        "dir": "visual",
+        "key": "3-solo",
+        "valid": true,
+        "firstBuild": false,
+        "focus": true,
+        "os": 3,
+        "document": true,
+        "raf95": 16.8
+      },
+      {
+        "dir": "visual",
+        "key": "3-v1",
+        "valid": true,
+        "firstBuild": false,
+        "focus": true,
+        "os": 3,
+        "document": true,
+        "raf95": 16.8
+      },
+      {
+        "dir": "visual",
+        "key": "4-empty",
+        "valid": false,
+        "firstBuild": false,
+        "focus": false,
+        "os": 0,
+        "document": true,
+        "traceLoss": false,
+        "raf95": 16.8
+      },
+      {
+        "dir": "visual",
+        "key": "4-p1",
+        "valid": true,
+        "firstBuild": false,
+        "focus": true,
+        "os": 5,
+        "document": true,
+        "traceLoss": false,
+        "raf95": 16.8
+      },
+      {
+        "dir": "visual",
+        "key": "4-p2",
+        "valid": true,
+        "firstBuild": false,
+        "focus": true,
+        "os": 6,
+        "document": true,
+        "traceLoss": false,
+        "raf95": 16.8
+      },
+      {
+        "dir": "visual",
+        "key": "4-solo",
+        "valid": true,
+        "firstBuild": false,
+        "focus": true,
+        "os": 4,
+        "document": true,
+        "traceLoss": false,
+        "raf95": 16.8
+      },
+      {
+        "dir": "visual",
+        "key": "4-v1",
+        "valid": false,
+        "firstBuild": false,
+        "focus": false,
+        "os": 0,
+        "document": true,
+        "traceLoss": false,
+        "raf95": 16.8
+      },
+      {
+        "dir": "repeat",
+        "key": "1-p1",
+        "valid": false,
+        "firstBuild": false,
+        "focus": false,
+        "os": 5,
+        "document": true,
+        "raf95": 16.8
+      },
+      {
+        "dir": "repeat",
+        "key": "1-p2",
+        "valid": true,
+        "firstBuild": false,
+        "focus": true,
+        "os": 6,
+        "document": true,
+        "raf95": 16.8
+      },
+      {
+        "dir": "repeat",
+        "key": "1-solo",
+        "valid": true,
+        "firstBuild": false,
+        "focus": true,
+        "os": 5,
+        "document": true,
+        "raf95": 16.8
+      },
+      {
+        "dir": "repeat",
+        "key": "4-empty",
+        "valid": true,
+        "firstBuild": false,
+        "focus": true,
+        "os": 6,
+        "document": true,
+        "traceLoss": false,
+        "raf95": 16.8
+      },
+      {
+        "dir": "repeat",
+        "key": "4-v1",
+        "valid": true,
+        "firstBuild": false,
+        "focus": true,
+        "os": 6,
+        "document": true,
+        "traceLoss": false,
+        "raf95": 16.8
+      },
+      {
+        "dir": "confirmed",
+        "key": "1-p1",
+        "valid": true,
+        "firstBuild": false,
+        "focus": true,
+        "os": 6,
+        "document": true,
+        "raf95": 16.8
+      },
+      {
+        "dir": "long",
+        "key": "5-p1",
+        "valid": false,
+        "firstBuild": false,
+        "focus": true,
+        "os": 118,
+        "document": false,
+        "raf95": 16.8
+      },
+      {
+        "dir": "long2",
+        "key": "5-p1",
+        "valid": true,
+        "firstBuild": false,
+        "focus": true,
+        "os": 117,
+        "document": true,
+        "raf95": 16.8
+      }
+    ],
+    "scenarios": {
+      "empty": {
+        "windows": [
+          [
+            "visual",
+            1,
+            16.799999999999272
+          ],
+          [
+            "visual",
+            2,
+            16.799999999999272
+          ],
+          [
+            "visual",
+            3,
+            16.799999999999272
+          ]
+        ],
+        "raf": {
+          "n": 1805,
+          "p50": 16.7,
+          "p95": 16.8,
+          "p99": 16.8,
+          "max": 16.9
+        },
+        "skips": 0,
+        "missPct": 0,
+        "over100": 0,
+        "over250": 0,
+        "dwmHz": {
+          "n": 15,
+          "p50": 59.978,
+          "p95": 59.978,
+          "p99": 59.978,
+          "max": 59.978
+        },
+        "observedHz": 59.981324374349754,
+        "callbackMs": null,
+        "cpuSystemRaw": {
+          "n": 15,
+          "p50": 48.375,
+          "p95": 99.375,
+          "p99": 99.375,
+          "max": 277
+        },
+        "gpuBusiestRaw": {
+          "n": 15,
+          "p50": 2,
+          "p95": 22,
+          "p99": 22,
+          "max": 27
+        },
+        "cpuInvalid": 1,
+        "gpuInvalid": 0,
+        "heapMiB": {
+          "n": 6,
+          "p50": 0.96036,
+          "p95": 1.47712,
+          "p99": 1.47712,
+          "max": 1.48812
+        },
+        "longTasks": 0,
+        "longAnimations": 0,
+        "trace": {
+          "presentMs": null,
+          "gcMs": {
+            "n": 2,
+            "p50": 1.083,
+            "p95": 1.083,
+            "p99": 1.083,
+            "max": 1.626
+          },
+          "droppedEvents": 0
+        }
+      },
+      "v1": {
+        "windows": [
+          [
+            "visual",
+            1,
+            16.799999999999272
+          ],
+          [
+            "visual",
+            2,
+            16.800000000000182
+          ],
+          [
+            "visual",
+            3,
+            16.799999999999272
+          ]
+        ],
+        "raf": {
+          "n": 1801,
+          "p50": 16.7,
+          "p95": 16.8,
+          "p99": 16.8,
+          "max": 17.1
+        },
+        "skips": 0,
+        "missPct": 0,
+        "over100": 0,
+        "over250": 0,
+        "dwmHz": {
+          "n": 13,
+          "p50": 59.978,
+          "p95": 59.978,
+          "p99": 59.978,
+          "max": 59.978
+        },
+        "observedHz": 59.98114973306551,
+        "callbackMs": {
+          "n": 1804,
+          "p50": 1.3,
+          "p95": 2.5,
+          "p99": 3.4,
+          "max": 27.8
+        },
+        "cpuSystemRaw": {
+          "n": 13,
+          "p50": 49.75,
+          "p95": 98,
+          "p99": 98,
+          "max": 100.875
+        },
+        "gpuBusiestRaw": {
+          "n": 13,
+          "p50": 39,
+          "p95": 46,
+          "p99": 46,
+          "max": 49
+        },
+        "cpuInvalid": 1,
+        "gpuInvalid": 0,
+        "heapMiB": {
+          "n": 6,
+          "p50": 6.00702,
+          "p95": 6.55911,
+          "p99": 6.55911,
+          "max": 8.79312
+        },
+        "longTasks": 0,
+        "longAnimations": 0,
+        "trace": {
+          "presentMs": {
+            "n": 606,
+            "p50": 16.67,
+            "p95": 16.719,
+            "p99": 16.742,
+            "max": 33.312
+          },
+          "gcMs": {
+            "n": 39,
+            "p50": 0.406,
+            "p95": 0.859,
+            "p99": 3.273,
+            "max": 5.118
+          },
+          "droppedEvents": 0
+        }
+      },
+      "solo": {
+        "windows": [
+          [
+            "repeat",
+            1,
+            16.799999999999272
+          ],
+          [
+            "visual",
+            2,
+            16.799999999999272
+          ],
+          [
+            "visual",
+            3,
+            16.799999999999272
+          ]
+        ],
+        "raf": {
+          "n": 1799,
+          "p50": 16.7,
+          "p95": 16.8,
+          "p99": 16.8,
+          "max": 50
+        },
+        "skips": 7,
+        "missPct": 0.3875968992248062,
+        "over100": 0,
+        "over250": 0,
+        "dwmHz": {
+          "n": 14,
+          "p50": 59.978,
+          "p95": 59.978,
+          "p99": 59.978,
+          "max": 59.978
+        },
+        "observedHz": 59.78174181199485,
+        "callbackMs": {
+          "n": 1802,
+          "p50": 0.4,
+          "p95": 0.7,
+          "p99": 1.5,
+          "max": 4.3
+        },
+        "cpuSystemRaw": {
+          "n": 14,
+          "p50": 39.25,
+          "p95": 97.5,
+          "p99": 97.5,
+          "max": 99.625
+        },
+        "gpuBusiestRaw": {
+          "n": 14,
+          "p50": 30,
+          "p95": 36,
+          "p99": 36,
+          "max": 36
+        },
+        "cpuInvalid": 0,
+        "gpuInvalid": 0,
+        "heapMiB": {
+          "n": 6,
+          "p50": 4.60562,
+          "p95": 4.9477,
+          "p99": 4.9477,
+          "max": 5.32248
+        },
+        "longTasks": 0,
+        "longAnimations": 0,
+        "trace": {
+          "presentMs": {
+            "n": 623,
+            "p50": 16.672,
+            "p95": 16.69,
+            "p99": 16.707,
+            "max": 33.303
+          },
+          "gcMs": {
+            "n": 10,
+            "p50": 0.695,
+            "p95": 2.105,
+            "p99": 2.105,
+            "max": 2.501
+          },
+          "droppedEvents": 0
+        }
+      },
+      "p1": {
+        "windows": [
+          [
+            "confirmed",
+            1,
+            16.799999999999272
+          ],
+          [
+            "visual",
+            2,
+            16.799999999999272
+          ],
+          [
+            "visual",
+            3,
+            16.799999999999272
+          ]
+        ],
+        "raf": {
+          "n": 1805,
+          "p50": 16.7,
+          "p95": 16.8,
+          "p99": 16.8,
+          "max": 33.3
+        },
+        "skips": 1,
+        "missPct": 0.05537098560354374,
+        "over100": 0,
+        "over250": 0,
+        "dwmHz": {
+          "n": 14,
+          "p50": 59.978,
+          "p95": 59.978,
+          "p99": 59.978,
+          "max": 59.978
+        },
+        "observedHz": 59.94825519025689,
+        "callbackMs": {
+          "n": 1808,
+          "p50": 0.5,
+          "p95": 0.9,
+          "p99": 1.8,
+          "max": 4.5
+        },
+        "cpuSystemRaw": {
+          "n": 14,
+          "p50": 39.5,
+          "p95": 99.75,
+          "p99": 99.75,
+          "max": 101.75
+        },
+        "gpuBusiestRaw": {
+          "n": 14,
+          "p50": 60,
+          "p95": 82,
+          "p99": 82,
+          "max": 83
+        },
+        "cpuInvalid": 1,
+        "gpuInvalid": 0,
+        "heapMiB": {
+          "n": 6,
+          "p50": 4.93575,
+          "p95": 5.26306,
+          "p99": 5.26306,
+          "max": 6.10173
+        },
+        "longTasks": 0,
+        "longAnimations": 0,
+        "trace": {
+          "presentMs": {
+            "n": 1221,
+            "p50": 0,
+            "p95": 16.7,
+            "p99": 16.725,
+            "max": 16.779
+          },
+          "gcMs": {
+            "n": 19,
+            "p50": 0.654,
+            "p95": 2.419,
+            "p99": 2.419,
+            "max": 3.801
+          },
+          "droppedEvents": 0
+        }
+      },
+      "p2": {
+        "windows": [
+          [
+            "repeat",
+            1,
+            16.799999999999272
+          ],
+          [
+            "visual",
+            2,
+            16.799999999999272
+          ],
+          [
+            "visual",
+            3,
+            16.799999999999272
+          ]
+        ],
+        "raf": {
+          "n": 1802,
+          "p50": 16.7,
+          "p95": 16.8,
+          "p99": 16.8,
+          "max": 50
+        },
+        "skips": 2,
+        "missPct": 0.11086474501108648,
+        "over100": 0,
+        "over250": 0,
+        "dwmHz": {
+          "n": 15,
+          "p50": 59.978,
+          "p95": 59.978,
+          "p99": 59.978,
+          "max": 59.978
+        },
+        "observedHz": 59.914882298177936,
+        "callbackMs": {
+          "n": 1805,
+          "p50": 0.4,
+          "p95": 0.8,
+          "p99": 1.6,
+          "max": 4.3
+        },
+        "cpuSystemRaw": {
+          "n": 15,
+          "p50": 69.5,
+          "p95": 98.5,
+          "p99": 98.5,
+          "max": 99
+        },
+        "gpuBusiestRaw": {
+          "n": 15,
+          "p50": 46,
+          "p95": 77,
+          "p99": 77,
+          "max": 78
+        },
+        "cpuInvalid": 0,
+        "gpuInvalid": 0,
+        "heapMiB": {
+          "n": 6,
+          "p50": 4.96978,
+          "p95": 6.02499,
+          "p99": 6.02499,
+          "max": 6.06532
+        },
+        "longTasks": 0,
+        "longAnimations": 0,
+        "trace": {
+          "presentMs": {
+            "n": 1225,
+            "p50": 0,
+            "p95": 16.7,
+            "p99": 16.716,
+            "max": 16.771
+          },
+          "gcMs": {
+            "n": 19,
+            "p50": 0.67,
+            "p95": 2.146,
+            "p99": 2.146,
+            "max": 2.639
+          },
+          "droppedEvents": 0
+        }
+      }
+    },
+    "endurance": {
+      "valid": true,
+      "results": [
+        {
+          "errors": 0,
+          "order": [
+            1,
+            0
+          ],
+          "cars": [
+            {
+              "done": 13528,
+              "laps": [
+                {
+                  "ticks": 13426,
+                  "valid": true
+                }
+              ],
+              "hits": 0
+            },
+            {
+              "done": 12708,
+              "laps": [
+                {
+                  "ticks": 12575,
+                  "valid": true
+                }
+              ],
+              "hits": 0
+            }
+          ]
+        },
+        {
+          "errors": 0,
+          "order": [
+            1,
+            0
+          ],
+          "cars": [
+            {
+              "done": 13528,
+              "laps": [
+                {
+                  "ticks": 13426,
+                  "valid": true
+                }
+              ],
+              "hits": 0
+            },
+            {
+              "done": 12708,
+              "laps": [
+                {
+                  "ticks": 12575,
+                  "valid": true
+                }
+              ],
+              "hits": 0
+            }
+          ]
+        }
+      ],
+      "raf": {
+        "n": 13637,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 17.2
+      },
+      "skips": 0,
+      "missPct": 0,
+      "over100": 0,
+      "over250": 0,
+      "dwmHz": {
+        "n": 117,
+        "p50": 59.978,
+        "p95": 59.978,
+        "p99": 59.978,
+        "max": 59.978
+      },
+      "observedHz": 59.98113961086372,
+      "callbackMs": {
+        "n": 13638,
+        "p50": 0.5,
+        "p95": 0.9,
+        "p99": 1.7,
+        "max": 5.6
+      },
+      "cpuSystemRaw": {
+        "n": 117,
+        "p50": 23.75,
+        "p95": 101.125,
+        "p99": 102.25,
+        "max": 3358
+      },
+      "gpuBusiestRaw": {
+        "n": 117,
+        "p50": 42,
+        "p95": 82,
+        "p99": 84,
+        "max": 93
+      },
+      "cpuInvalid": 7,
+      "gpuInvalid": 0,
+      "heapMiB": null,
+      "longTasks": 0,
+      "longAnimations": 0,
+      "blocks": [
+        {
+          "raf": {
+            "n": 3599,
+            "p50": 16.7,
+            "p95": 16.8,
+            "p99": 16.8,
+            "max": 16.9
+          },
+          "skips": 0,
+          "missPct": 0,
+          "over100": 0,
+          "over250": 0
+        },
+        {
+          "raf": {
+            "n": 3599,
+            "p50": 16.7,
+            "p95": 16.8,
+            "p99": 16.8,
+            "max": 16.9
+          },
+          "skips": 0,
+          "missPct": 0,
+          "over100": 0,
+          "over250": 0
+        },
+        {
+          "raf": {
+            "n": 3599,
+            "p50": 16.7,
+            "p95": 16.8,
+            "p99": 16.8,
+            "max": 16.9
+          },
+          "skips": 0,
+          "missPct": 0,
+          "over100": 0,
+          "over250": 0
+        },
+        {
+          "raf": {
+            "n": 2840,
+            "p50": 16.7,
+            "p95": 16.8,
+            "p99": 16.8,
+            "max": 17.2
+          },
+          "skips": 0,
+          "missPct": 0,
+          "over100": 0,
+          "over250": 0
+        }
+      ]
+    },
+    "missing": []
+  },
+  "security": {
+    "root": {
+      "info": 0,
+      "low": 0,
+      "moderate": 1,
+      "high": 3,
+      "critical": 2,
+      "total": 6
+    },
+    "lab": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "localSuites": 3,
+    "sshTested": false
+  },
+  "regressions": {
+    "v1Sha256": "9a071fd91c54f59f3e9e1f151020b2e4a4c2a1b57e8067fe5a188310abdc7ac3",
+    "historical": 141,
+    "gt3Ai": 19,
+    "wake": 7,
+    "foundation": {
+      "cases": 170,
+      "numericGates": {
+        "convergence": true,
+        "straightEnvelope": true,
+        "recovery": true,
+        "splitGrip": true
+      },
+      "averages": {
+        "V3": [
+          0.07047175117997369,
+          0.03006079910800185,
+          0.009994591763870544
+        ],
+        "V2": [
+          0.12984156416488482,
+          0.03192095644853196,
+          0.010630029154214288
+        ]
+      },
+      "fingerprint": "3180c68b2b4fc62454613099e274ee903f86d8915726e4de6c84bee893bfd762"
+    },
+    "ml22": 426,
+    "ml35": 19,
+    "ml36": 11,
+    "build": true,
+    "staticPreview": true,
+    "quickRace": {
+      "timeoutsBeforeSerial": 4,
+      "diagnostic": true,
+      "serial": true
+    },
+    "matrix": {
+      "passed": true,
+      "rows": 24,
+      "alternations": 6,
+      "lifecycle": {
+        "starts": 36,
+        "disposals": 36,
+        "active": 0
+      },
+      "writes": 0
+    },
+    "persistence": {
+      "passed": true,
+      "checks": [
+        "indexeddb-record-minimum-and-weather-isolation",
+        "invalid-lap-refused",
+        "saved-replay-after-reload",
+        "exact-result-after-playback",
+        "v1-storage-isolation",
+        "v1-rollback"
+      ],
+      "replay": {
+        "count": 1,
+        "ticks": 35331,
+        "commandChanges": 3,
+        "checkpoints": 10,
+        "bytes": 7139
+      }
+    }
+  },
+  "files": {
+    "lab-v3/Connect-Private.ps1": "fde492513f634f29dccf13f8e22e760b38f6afe62cbc68bb1b1ca3959ab66908",
+    "lab-v3/drive.mjs": "8b11d832fc9f9eb4072d08a4e225205d770fe1baf0a52d3c82ef31583ef33ccf",
+    "lab-v3/package-lock.json": "b8cf7340c3f02c540e521ee3bcda42dba83bce3e1e5040fe3c3bfd9bdc4facdb",
+    "lab-v3/package.json": "f0cda4342b0ed5b97f651357670bd3bda3ebcccb71b3a268ca7fa10e00412d35",
+    "lab-v3/race.mjs": "5823ef82ac5cd1bf7033906f30864b2b6d493d07828c14b225f1824018f0fe60",
+    "lab-v3/server.mjs": "72a6d0935ee027d85e1f2c2f8b40fd399ba3d9fd3accd4b7cf1e3c2d15420d7f",
+    "lab-v3/test/analyze.mjs": "d9e0c932f9109a94fbca9a8e2824f7d61ef809b01dbb46e8f3754c74848758f8",
+    "lab-v3/test/balance.test.mjs": "e385b4e6cb530b0b6267cf38a0feb5562bb6e4a472e6ed02b7d89f0b5a4e87b1",
+    "lab-v3/test/browser.mjs": "e26965bd4a2ae158a39a7134fe21982db8d216a872cd3cb27778a723ae977ba6",
+    "lab-v3/test/client.mjs": "24ff20f453a9dd99325163b5a1a61bfe277464c1ee5a563b7f0519eaca116d62",
+    "lab-v3/test/cost.mjs": "8e879f23350fca012a8cad883bf20a04f98d077baf839b292df74e326e13914d",
+    "lab-v3/test/desktop.ps1": "a3b3d0a860afe56c7b9f4e8f002376afa3ca23a672dabeb39eca2d374cdffc73",
+    "lab-v3/test/endurance.mjs": "c539308bc040fed3c54dbe1855eb9dec76171e7444623bf28ec602ed2ddcb397",
+    "lab-v3/test/handling.mjs": "bbe5b6c08b3acadfe35ea948cbf64f9c08a4de2d189176cb80a7e7a41cc18190",
+    "lab-v3/test/impact.mjs": "ea1ae088330be794be2d96143260e78a1df581a038d84d47ce2dedd05c715285",
+    "lab-v3/test/mechanics.test.mjs": "60c7a48001c566738641fdd1026bde2f6629f40c4da5edab278158eff7f0b8a0",
+    "lab-v3/test/network.mjs": "31a1ecca0e7f5d7b1f607c26b14320a95bca1d11c208e11a6ac65e45de399ff2",
+    "lab-v3/test/pilot.mjs": "1ee4e17af760e6c46d9c57c516b83f74c9fca274506ebfab7d0a3f568efe956f",
+    "lab-v3/test/realtime.mjs": "4bc4ca192fd1ae40f809fb2b97c928edd2acf1990b9d0d7aa7c74f10b44b94e8",
+    "lab-v3/test/recovery.mjs": "c895d33407a21cc0dd776c3cdbeceb92b0279b9405654eb8e5c3b0f367dd09ba",
+    "lab-v3/test/replay.mjs": "6e8be962d3fcaded847bc98f7d9ec069b3b9cc1ce304e21cabecc2ec30a71cb2",
+    "lab-v3/test/security.test.mjs": "b0575fb34500cd13fad36bb3169278a876144453164b83b0e1b0a1d5cdadf396",
+    "lab-v3/test/tapes.mjs": "422d403805ff049b0e874931cbbea71937e749830229a044dd48fa27a87d93c0",
+    "lab-v3/track.mjs": "af735b517cf40ed6f9a8b53707ca20d8878886cb1882eaa489870d7b4d0396ba",
+    "lab-v3/vehicle.mjs": "bdb2d517618968b9cfa1fd79ed6abf87a8bbebcef1d36d80e9daa8c5d5080aed",
+    "lab-v3/web/app.js": "013d3f411954bad35e869a8d9b9e4389e0122fce57ada6d9ab3cf23e88e3511a",
+    "lab-v3/web/index.html": "0561e4ea68e972e9f194b48a0fe5a7a424ba3e91bd8980016034bac3a742b7f9",
+    "lab-v3/web/style.css": "6d7969fe722983d5af2a9d7a647c17961a1d47578dd9680c03ada01e91210d34",
+    "lab-v3/test/verify.mjs": "b1841ea259dd28d5cfdc5b20f5784b191fd83093b91625db27e39ca37c701d2d",
+    "docs/gt3_physics_v3_phase_4_7_2.md": "60793efd17815d4b82cfd6b05b8d1d586cb323b9aa209092a9c6c11da17bea95",
+    "docs/gt3_physics_v3_recovery_inventory.md": "c2d978c43e0e35733adb7ab8c976c9d9fb98290073857635b429b8ca49e88d00",
+    "docs/gt3_physics_v3_reconstruction_report.md": "b2545ff89391ab05626be2dd70437a79260c6d6b990ff5ce1d58d1ba26a8aa91",
+    "docs/gt3_physics_v3_integrated_requalification.md": "5bfbc8635d4ad5d2cc8c6d467c14f221a1e5c509251244f0023db12f4c45ffc0",
+    "docs/gt3_physics_v3_performance_protocol_review.md": "7a314dfbf5e041f1a1fddb8ef34ad6c21d41231415d940f8609055a08c98cbb2",
+    "docs/gt3_physics_v3_multiplayer_requalification.md": "9d3dd436f738436d3250f6f57d1c3f29e930f711dcd492b52136ef61b7f9673c",
+    "docs/gt3_physics_v3_security_requalification.md": "ae3691d148a0fa6a65ae5d52b628083b26f7f7daefb5a7b1764639687d1e8633",
+    "docs/gt3_physics_v3_private_access_guide.md": "28709dd10c5f538931eb9cec3cfbaed8f31d5cd68527b2b75cd8007070dd004f",
+    "docs/gt3_physics_v3_human_release_decision.md": "f36aefd05edc149280b5597bdfb9e28a3aa90ca78c883c43dcb07bb1772944e3"
+  }
+}

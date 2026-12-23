@@ -1,0 +1,65 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {once} from 'node:events';
+import WebSocket from 'ws';
+import {laboratory} from '../server.mjs';
+import {account,pair,config,until} from './client.mjs';
+import {zero} from '../race.mjs';
+const pause=ms=>new Promise(ok=>setTimeout(ok,ms));
+test('loopback, one-time invite, cookie scoping, origin, CORS, HTTP budget and expiry',async t=>{
+ const s=await laboratory({lifetime:1000});t.after(()=>s.close());
+ assert.match(s.origin,/^http:\/\/127\.0\.0\.1:/);
+ const key=s.invite(),send=(origin,token=key)=>fetch(s.origin+'/session',{method:'POST',headers:{origin,'x-invite':token,'x-qg':'472'}});
+ const bad=await send('https://example.invalid');assert.equal(bad.status,403);assert.equal(bad.headers.get('access-control-allow-origin'),null);
+ const good=await send(s.origin);assert.equal(good.status,200);
+ assert.match(good.headers.get('set-cookie'),/qg472=.+HttpOnly; SameSite=Strict/);
+ assert.equal((await send(s.origin)).status,401);
+ assert.equal((await fetch(s.origin+'/package.json')).status,403);
+ const c=await account(s);
+ await pause(1100);assert.equal((await c.post('export')).status,401);
+ const burst=await Promise.all(Array.from({length:60},()=>send(s.origin)));
+ assert(burst.some(r=>r.status===403));
+});
+test('malformed, replayed, out-of-order and late inputs, full room, separate sessions, resume, abrupt exit',async t=>{
+ const s=await laboratory();t.after(()=>s.close());
+ const [a,b]=await pair(s),c=await account(s);
+ assert.notEqual(a.events[0].account,b.events[0].account);
+ c.send({op:'join',config,code:a.state.code});await until(()=>c.errors.includes('entry'));
+ assert.equal((await c.post('export')).status,404);
+ c.send({op:'solo',config});await until(()=>c.state);assert.notEqual(c.state.code,a.state.code);
+ const old=b.ticket; b.ws.close();await once(b.ws,'close');await pause(40);
+ const replay=new WebSocket(s.origin.replace('http','ws')+'/race','qg.'+old,{headers:{origin:s.origin,cookie:b.cookie}});
+ await new Promise(ok=>replay.on('error',ok));await b.open();
+ await until(()=>b.events.filter(m=>m.op==='hello').length===2);
+ a.send({op:'ready'});b.send({op:'ready'});await until(()=>a.state.players.every(q=>q.ready));
+ a.send({op:'start'});await until(()=>a.state.phase==='countdown');
+ const cmd={op:'input',seq:3,at:0,run:a.state.run,keys:zero()};
+ a.send(cmd);a.send(cmd);a.send({...cmd,seq:2});a.send({...cmd,seq:4,keys:{...zero(),w:1}});
+ a.send({...cmd,seq:4,at:-20});a.send({...cmd,seq:5,run:'unknown'});a.ws.send('{');
+ await until(()=>a.errors.length===6);assert.equal(b.errors.length,0);
+ await until(()=>b.state.tick>=18);b.ws.terminate();await pause(100);await b.open();
+ await until(()=>b.events.filter(e=>e.op==='hello').length===3&&b.state.tick>=30);
+ assert.equal(a.state.code,b.state.code);assert.equal(b.state.slot,1);
+ const data=await (await c.post('export')).json();assert(data.frames.every(x=>x.others.length===0));
+ a.send({op:'leave'});await until(()=>b.events.some(e=>e.op==='closed'));
+ assert.equal(c.state.phase,'race');
+ c.send({op:'pause'});await until(()=>c.state.phase==='paused');
+ c.send({op:'restart'});await until(()=>c.state.phase==='countdown');
+});
+test('handshake, compatibility, config, origin, size and rate',async t=>{
+ const s=await laboratory();t.after(()=>s.close());
+ const a=await account(s);a.ws.close();await once(a.ws,'close');
+ for(const field of ['protocol','revision','fingerprint','calibration','track']){
+  await a.open({...a.identity,[field]:'V1'});
+  const [code]=await once(a.ws,'close');assert.equal(code,4003);
+ }
+ const {ticket}=await (await a.post('ticket')).json();
+ const bad=new WebSocket(s.origin.replace('http','ws')+'/race','qg.'+ticket,{headers:{origin:'https://example.invalid',cookie:a.cookie}});
+ await new Promise(ok=>bad.on('error',ok));
+ const [x,y]=await pair(s);
+ await a.open();await until(()=>a.events.length===2);
+ a.send({op:'solo',config:{...config,laps:999}});await until(()=>a.errors.includes('config'));
+ x.ws.on('error',()=>{});x.ws.send('x'.repeat(3000));await once(x.ws,'close');assert.notEqual(x.ws.readyState,1);
+ for(let i=0;i<65;i++)y.send({op:'ping',t:i});
+ const [code]=await once(y.ws,'close');assert.equal(code,4001);
+});

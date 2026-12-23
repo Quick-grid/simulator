@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quick-grid · Laboratório V3</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<canvas id="track" aria-label="Pista de Interlagos"></canvas>
+<header><strong><i>///</i> QUICK<span>GRID</span></strong><b>PHYSICS V3 &nbsp; / &nbsp; EXPERIMENTAL</b><output id="connection">Conectando…</output></header>
+<main id="menu">
+<section class="hero"><small>BRASIL &nbsp; / &nbsp; SÃO PAULO</small><div><h1>INTERLAGOS</h1><p>4,312 km &nbsp; · &nbsp; GT3 experimental sem ABS</p></div></section>
+<section class="box"><small>SESSÃO PRIVADA &nbsp; / &nbsp; 01–02 PILOTOS</small>
+<h2>Preparar corrida</h2>
+<label>Condição<select id="wet"><option value="0">Seco</option><option value="1">Molhado</option></select></label>
+<label>Transmissão<select id="manual"><option value="0">Automática</option><option value="1">Manual</option></select></label>
+<label>Voltas<select id="laps"><option>1</option><option>2</option></select></label>
+<div id="setup"><button id="solo" class="red">Laboratório solo →</button><button id="create">Multiplayer · Criar sala</button>
+<div class="row"><input id="code" maxlength="12" aria-label="Código da sala" placeholder="Código da sala"><button id="join">Entrar com código</button></div></div>
+<div id="lobby" hidden><p id="room"></p><button id="ready">Estou pronto</button><button class="red" id="start">Iniciar corrida</button><button id="cancel">Encerrar sala</button></div>
+<p class="warning">Uso automatizado · Nível B bloqueado<br>Sem recordes oficiais ou treinamento</p></section></main>
+<section id="race" hidden>
+<div class="timing"><strong id="position"></strong><div id="time"></div><div id="valid"></div></div>
+<div id="lights"></div>
+<div class="dash"><strong id="kmh">0</strong> km/h <em id="gear">1</em><progress id="rpm" max="9250"></progress><div id="engine"></div><div id="grip"></div></div>
+<nav><button id="pause">Pausar</button><button id="restart">Reiniciar</button><button id="mark">Marcar incidente</button><button id="save">Exportar sessão</button><button id="replay">Replay</button><button id="back">Voltar ao lobby</button><button id="leave">Encerrar</button></nav>
+</section>
+<footer><span>W A S D &nbsp; / &nbsp; PEDAL E DIREÇÃO &nbsp; · &nbsp; Q E &nbsp; / &nbsp; MARCHAS</span><output id="notice" role="status"></output></footer>
+<script type="module" src="/app.js"></script></body></html>

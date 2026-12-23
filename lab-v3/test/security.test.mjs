@@ -15,6 +15,8 @@ test('loopback, one-time invite, cookie scoping, origin, CORS, HTTP budget and e
  assert.match(good.headers.get('set-cookie'),/qg472=.+HttpOnly; SameSite=Strict/);
  assert.equal((await send(s.origin)).status,401);
  assert.equal((await fetch(s.origin+'/package.json')).status,403);
+ for(const url of ['/view/server.mjs','/view/drive.mjs','/styles/online.css','/src/game.js'])assert.equal((await fetch(s.origin+url)).status,403);
+ assert.equal(await (await fetch(s.origin+'/view/game.js')).text(),'export const state={};');
  const c=await account(s);
  await pause(1100);assert.equal((await c.post('export')).status,401);
  const burst=await Promise.all(Array.from({length:60},()=>send(s.origin)));

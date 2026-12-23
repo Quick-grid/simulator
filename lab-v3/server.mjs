@@ -17,6 +17,9 @@ const digest=data=>createHash('sha256').update(data).digest('hex');
 const source=['drive.mjs','track.mjs','vehicle.mjs','race.mjs','../src/physics/v3/parameters.js','../src/physics/v3/tire.js','../src/physics/v2TrackGeometry.js','../src/physics/v2Parameters.js'];
 const identity={protocol:472,revision:'4.7.2-rebuilt-1',calibration:'992-estimates-no-abs-1',supportsTraining:false,
  track:digest(JSON.stringify(descriptor)),fingerprint:digest(JSON.stringify(source.map(f=>[f,digest(readFileSync(here(f)))])))};
+// Only presentation modules are shared. No conventional game loop or persistence.
+const views=new Set('track canvas f1Tracks camera renderGeometry trackAppearance trackTileCache trackScenery startingGrid brakingBoards carAppearance minimap'.split(' ').map(name=>'/view/'+name+'.js'));
+const styles=new Set('main paddock race raceSetup hud'.split(' ').map(name=>'/styles/'+name+'.css'));
 const secret=()=>randomBytes(24).toString('base64url');
 const cookieName='qg472';
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -30,7 +33,7 @@ function limit(bucket,max){
 }
 const bucket=()=>({start:now(),n:0});
 export async function laboratory({port=0,lifetime=3600000}={}){
- const sessions=new Map(),invites=new Map(),rooms=new Map(),httpRate=bucket(),upgradeRate=bucket();
+ const sessions=new Map(),invites=new Map(),rooms=new Map(),httpRate=bucket(),assetRate=bucket(),upgradeRate=bucket();
  const wss=new WebSocketServer({noServer:true,perMessageDeflate:false,maxPayload:2048});
  let origin;
  function user(req){
@@ -44,9 +47,13 @@ export async function laboratory({port=0,lifetime=3600000}={}){
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Referrer-Policy','no-referrer');
   const reply=(status,data,type='application/json')=>{res.writeHead(status,{'Content-Type':type});res.end(typeof data==='string'||Buffer.isBuffer(data)?data:JSON.stringify(data))};
-  if(req.headers.host!==origin.slice(7)||!limit(httpRate,50))return reply(403,{});
+  if(req.headers.host!==origin.slice(7)||!(req.method==='GET'?limit(assetRate,80):limit(httpRate,50)))return reply(403,{});
   if(req.method==='GET'){
-   if(req.url==='/hero.png')return reply(200,readFileSync(here('../public/images/paddock-gt3.png')),'image/png');
+   if(req.url==='/view/game.js')return reply(200,'export const state={};','text/javascript');
+   if(req.url==='/view/constants.js')return reply(200,'export const MAX_INTERNAL_SPEED=1.35;','text/javascript');
+   if(views.has(req.url))return reply(200,readFileSync(here('../src/'+req.url.slice(6))),'text/javascript');
+   if(styles.has(req.url))return reply(200,readFileSync(here('../src'+req.url)),'text/css');
+   if(req.url==='/images/paddock-gt3.png')return reply(200,readFileSync(here('../public/images/paddock-gt3.png')),'image/png');
    const file=new Map([['/',['index.html','text/html; charset=utf-8']],['/app.js',['app.js','text/javascript']],['/style.css',['style.css','text/css']] ]).get(req.url);
    if(file){try{return reply(200,readFileSync(here('web/'+file[0])),file[1])}catch{return reply(404,{})}}
   }

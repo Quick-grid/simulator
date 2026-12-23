@@ -8,6 +8,8 @@
 
 - Servidor isolado e interface experimental. Solo e dupla concluíram em relógio real, com 4.510 comparações iguais e 39.266 registros reproduzidos. Acesso humano bloqueado. Próximas verificações cobrem RAF, regressões e segurança.
 
+- Paddock, pista, câmera, sprites, minimapa e HUD originais reutilizados sem importar o runtime convencional no cliente. Replay corrigido, três verificações de segurança e três complementares de transmissão passaram. Frenagem split reprovada nos dois climas. Próxima ação consolida RAF e regressões.
+
 ## Fase 4.7.1 — qualificação parcial na referência 4.1.0
 
 22/12/2026. Branch indicada `codex/gt3-physics-v3-phase-4-1-0`, HEAD `643156c9`. A revisão posterior reportada em `61a82bd`, suas alterações locais, o laboratório integrado e o manifesto final não estão nesta árvore. Não reconstruir a versão ausente. O [relatório da fase](docs/gt3_physics_v3_phase_4_7_1.md) e as [evidências](docs/gt3_physics_v3_phase_4_7_1_evidence.json) separam os resultados históricos dos obtidos aqui. Continuidade local em `.harness/logs/phase-4-7-1/continuity.json`.

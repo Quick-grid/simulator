@@ -8,13 +8,17 @@ import {gzipSync} from 'node:zlib';
 const out=process.argv[2];
 const brakes=[];
 for(const wet of [false,true])for(const split of [false,true]){
- const v=createVehicle({forward:27});let beta=0;
+ const v=createVehicle({forward:27});let beta=0,peakYaw=0,peakY=0,pathM=0;
  while(v.tick<600&&Math.hypot(v.vx,v.vy)>.5){
+  const px=v.x,py=v.y;
   stepVehicle(v,{throttle:0,steer:0,brake:1},{wet,sample:(x,y)=>split&&y>0?mat.GRASS:mat.TARMAC});
-  if(v.vx>5)beta=Math.max(beta,Math.abs(Math.atan2(v.vy,v.vx)-v.yaw)*180/Math.PI);
+  const u=v.vx*Math.cos(v.yaw)+v.vy*Math.sin(v.yaw),side=v.vy*Math.cos(v.yaw)-v.vx*Math.sin(v.yaw);
+  if(u>5)beta=Math.max(beta,Math.abs(Math.atan2(side,u))*180/Math.PI);
+  peakYaw=Math.max(peakYaw,Math.abs(v.yaw));peakY=Math.max(peakY,Math.abs(v.y));
+  pathM+=Math.hypot(v.x-px,v.y-py);
  }
- const pass=v.tick<600&&v.x>0&&v.x<(split?(wet?70:55):(wet?50:35))&&Math.abs(v.y)<=3&&beta<=10&&Math.abs(v.yaw)<Math.PI/2;
- brakes.push({wet,split,pass,x:v.x,y:v.y,beta,yaw:v.yaw,ticks:v.tick});
+ const pass=v.tick<600&&v.x>0&&pathM<=(split?(wet?70:55):(wet?50:35))&&peakY<=3&&beta<=10&&peakYaw<Math.PI/2&&Math.hypot(v.vx,v.vy)<=.5;
+ brakes.push({wet,split,pass,x:v.x,y:v.y,beta,peakYaw,peakY,pathM,yaw:v.yaw,ticks:v.tick});
 }
 console.log(brakes);
 const trials=[];

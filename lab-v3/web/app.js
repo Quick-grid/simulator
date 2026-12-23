@@ -1,5 +1,12 @@
+import {generateTrackPath,drawTrack} from '/view/track.js';
+import {state as scene} from '/view/game.js';
+import {mainCamera} from '/view/camera.js';
+import {drawCarAppearance} from '/view/carAppearance.js';
+import {drawMinimap} from '/view/minimap.js';
+const art=[{color:'#ef414d',participantId:'p_0'},{color:'#477dff',participantId:'p_1'}];
+let cameraRun;
 const $=id=>document.getElementById(id);
-const canvas=$('track'),g=canvas.getContext('2d'),map=document.createElement('canvas');
+const canvas=$('gameCanvas'),g=canvas.getContext('2d');
 let ws,identity,state,previous,received=0,seq=0,replay=null,net=[],rtt=0,age=0,keys=neutral(),lastRun;
 function neutral(){return {w:false,a:false,s:false,d:false,shift:0}}
 function toast(text){$('notice').textContent=text}
@@ -9,16 +16,8 @@ async function post(path,extra={}){
  return res.json();
 }
 function terrain(points){
- map.width=2400;map.height=3600;
- const c=map.getContext('2d');c.scale(3,3);c.translate(-235,-225);
- c.fillStyle='#466c45';c.fillRect(235,225,800,1200);
- const path=new Path2D();points.forEach(p=>path.lineTo(p.xM,p.yM));path.closePath();
- c.lineJoin='round';
- for(const [color,w,dash] of [['#a49878',46],['#636e73',34],['#ece8da',27.2],['#b53c33',27.2,[3,3]],['#38434b',24],['#ece9dd',23.5],['#303940',23]]){
-  c.strokeStyle=color;c.setLineDash(dash||[]);c.lineWidth=w;c.stroke(path);
- }
- const [a,b]=points;c.translate(a.xM,a.yM);c.rotate(Math.atan2(b.yM-a.yM,b.xM-a.xM));
- for(let i=-12;i<12;i++)for(let j=0;j<2;j++){c.fillStyle=(i+j)%2?'white':'black';c.fillRect(j,i,1,1)}
+ scene.selectedTrack=21;generateTrackPath(21);
+ if(points.length!==scene.trackPath.length||points.some(({xM,yM},i)=>Math.hypot(xM-scene.trackPath[i].x,yM-scene.trackPath[i].y)>1e-5))throw Error('Traçado incompatível');
 }
 function send(op,data={}){if(ws?.readyState===1)ws.send(JSON.stringify({op,...data}))}
 function lobby(m){
@@ -43,6 +42,7 @@ function receive(m){
  if(m.op==='closed'){location.reload();return}
  if(m.op!=='state')return;
  if(m.run!==lastRun){seq=0;lastRun=m.run;net=[];state=null;replay=null;keys=neutral()}
+ if(m.phase!=='race')keys=neutral();
  if(m.phase!==state?.phase||m.phase==='lobby')lobby(m);
  const arrival=performance.now(),delta=arrival-received;
  previous=state;state=m;received=arrival;seq=Math.max(seq,(m.seq??-1)+1);
@@ -87,41 +87,43 @@ setInterval(()=>{if(state?.phase==='race')send('input',{keys,seq:++seq,run:state
 setInterval(()=>send('ping',{t:Date.now()}),1000);
 function resize(){canvas.width=innerWidth;canvas.height=innerHeight}
 addEventListener('resize',resize);resize();
-function drawCar(v){
- g.save();g.translate(v.x,v.y);g.rotate(v.yaw);
- g.fillStyle='#12171e';g.fillRect(-2.45,-1.1,4.9,2.2);
- g.fillStyle=v.id?'#477dff':'#f0443c';g.fillRect(-2.3,-.98,4.6,1.96);
- g.fillStyle='#101928';g.fillRect(-1.4,-.8,2.35,1.6);
- g.fillStyle='#e6e9ec';g.fillRect(-.8,-.76,.95,1.52);
- g.fillRect(1.92,-.91,.32,.48);g.fillRect(1.92,.43,.32,.48);
- g.fillStyle='#05080f';g.fillRect(-2.32,-1.14,.32,2.28);
- g.restore();
-}
 function text(id,value){if($(id).textContent!==value)$(id).textContent=value}
 function frame(t){
  requestAnimationFrame(frame);
  if(!state?.cars.length)return;
  let tick=state.tick,cars=state.cars;
  if(replay){
-  const row=replay.frames[Math.floor((t-replay.begin)*.06)];
+  const row=replay.frames[Math.max(0,Math.floor((t-replay.begin)*.06))];
   if(row){cars=[row,...row.others];tick=row.tick}else replay=null;
  }else if(previous?.phase==='race'&&state.phase==='race'){
   const f=Math.max(0,Math.min(1,(t-received)/50));
   cars=cars.map((v,i)=>{const p=previous.cars[i];return {...v,x:p.x+f*(v.x-p.x),y:p.y+f*(v.y-p.y),yaw:p.yaw+f*(v.yaw-p.yaw)}});
  }
  const me=cars.find(v=>v.id===state.slot);
- const scale=Math.min(canvas.width/80,canvas.height/62);
- g.setTransform(1,0,0,1,0,0);g.fillStyle='#466c45';g.fillRect(0,0,canvas.width,canvas.height);
- g.translate(canvas.width/2,canvas.height*.61);g.scale(scale,scale);g.rotate(-Math.PI/2-me.yaw);g.translate(-me.x,-me.y);
- g.drawImage(map,235,225,800,1200);cars.forEach(drawCar);
+ scene.trackCondition=state.config.wet?'wet':'dry';
+ if(cameraRun!==state.run){cameraRun=state.run;Object.assign(mainCamera,{x:me.x,y:me.y,rotation:-me.yaw-Math.PI/2})}
+ mainCamera.update({x:me.x,y:me.y,angle:me.yaw,vx:me.speed/60,vy:0},canvas);
+ g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,canvas.width,canvas.height);
+ mainCamera.apply(g,canvas);drawTrack(canvas);
+ for(const v of cars)drawCarAppearance(g,art[v.id],{x:v.x,y:v.y,angle:v.yaw});
+ mainCamera.restore(g);
+ // The original minimap identifies opponents by isBot, independently of the session.
+ scene.cars=[me,...cars.filter(v=>v.id!==me.id)].map((v,i)=>({x:v.x,y:v.y,color:art[v.id].color,isBot:i>0}));
+ drawMinimap(g,canvas,scene);
  if(t-age<80)return;age=t;
- text('position','P'+(state.order.indexOf(me.id)+1)+' / '+cars.length+'   ·   INTERLAGOS');
- text('time','Volta '+Math.min(me.laps.length+1,state.config.laps)+' / '+state.config.laps+'   ·   '+((me.done&&me.laps.length?me.laps.at(-1).ticks:Math.max(0,tick-me.started))/60).toFixed(2)+' s');
+ text('top-pos','POS: '+(state.order.indexOf(me.id)+1)+'º');
+ text('top-lap','VOLTA: '+Math.min(me.laps.length+1,state.config.laps)+'/'+state.config.laps);
+ const seconds=(me.done&&me.laps.length?me.laps.at(-1).ticks:me.started?Math.max(0,tick-me.started):0)/60;
+ text('top-time',String(Math.floor(seconds/60)).padStart(2,'0')+':'+(seconds%60).toFixed(2).padStart(5,'0'));
+ text('order',state.order.map((id,i)=>(i+1)+'º PILOTO '+(id+1)).join('  ·  '));
+ text('player-name','PILOTO '+(me.id+1));
+ text('wake-status',(state.config.wet?'CHUVA':'SECO')+' · '+rtt+' ms');
+ text('mode-tag',state.config.manual?'MANUAL':'AUTO');
  text('valid',me.off?'Fora da pista':me.invalid||me.laps.at(-1)?.valid===false?'Volta inválida':'Pista livre');
  text('lights',replay?'REPLAY':state.phase==='countdown'?String(Math.ceil(state.remaining/1000)):state.phase==='paused'?'PAUSA':me.done?'CHEGADA':state.phase==='finished'?'FIM':'');
- text('kmh',String(Math.round(me.speed*3.6)));text('gear',me.gear<0?'R':String(me.gear||'N'));
- $('rpm').value=me.rpm;text('engine',Math.round(me.rpm)+' rpm · '+Math.round(me.torque)+' N·m');
- text('grip','Slip '+(me.slip*100).toFixed(1)+'% · TC '+Math.round(me.tc*100)+'% · '+rtt+' ms');
+ text('speed-val',String(Math.round(me.speed*3.6)));text('gear-val',me.gear<0?'R':String(me.gear||'N'));
+ $('rpm-bar').style.transform='scaleX('+Math.min(1,me.rpm/9250)+')';text('shift-text',Math.round(me.rpm)+' rpm · '+Math.round(me.torque)+' N·m');
+ text('tyre-status','SLIP '+(me.slip*100).toFixed(1)+'%');text('assist-status','TC '+Math.round(me.tc*100)+'% · SEM ABS');
 }
 requestAnimationFrame(frame);
 const invite=location.hash.slice(1);history.replaceState(null,'','/');

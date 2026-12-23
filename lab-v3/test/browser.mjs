@@ -61,7 +61,7 @@ async function race(kind,round,trace=false){
   const first=await open(s,kind);pages.push(first);
   let code;
   if(kind==='solo'){
-   if(round===1)await first.screenshot({path:join(out,'menu.png')});
+   if(round===1)await first.screenshot({path:join(out,'menu.png'),mask:[first.locator('#connection')]});
    await first.click('#solo');
   }
   if(kind==='p1'||kind==='p2'){
@@ -74,7 +74,8 @@ async function race(kind,round,trace=false){
   const page=pages[kind==='p2'?1:0];await page.bringToFront();
   const game=!['empty','v1'].includes(kind);
   if(game){
-   await page.waitForFunction(()=>!document.querySelector('#race').hidden&&document.querySelector('#lights').textContent==='');
+   await page.waitForFunction(()=>!document.querySelector('#race').hidden&&document.querySelector('#lights').textContent==='3');
+   await page.waitForFunction(()=>document.querySelector('#lights').textContent==='');
    await page.waitForTimeout(3150);
    await page.keyboard.down('w');
   }

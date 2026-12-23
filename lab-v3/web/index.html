@@ -1,24 +1,77 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quick-grid · Laboratório V3</title><link rel="stylesheet" href="/style.css"></head>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quick-grid · Laboratório V3</title><link rel="stylesheet" href="/styles/main.css">
+<link rel="stylesheet" href="/styles/paddock.css">
+<link rel="stylesheet" href="/styles/race.css">
+<link rel="stylesheet" href="/styles/raceSetup.css">
+<link rel="stylesheet" href="/styles/hud.css">
+<link rel="stylesheet" href="/style.css"></head>
 <body>
-<canvas id="track" aria-label="Pista de Interlagos"></canvas>
-<header><strong><i>///</i> QUICK<span>GRID</span></strong><b>PHYSICS V3 &nbsp; / &nbsp; EXPERIMENTAL</b><output id="connection">Conectando…</output></header>
-<main id="menu">
-<section class="hero"><small>BRASIL &nbsp; / &nbsp; SÃO PAULO</small><div><h1>INTERLAGOS</h1><p>4,312 km &nbsp; · &nbsp; GT3 experimental sem ABS</p></div></section>
-<section class="box"><small>SESSÃO PRIVADA &nbsp; / &nbsp; 01–02 PILOTOS</small>
-<h2>Preparar corrida</h2>
-<label>Condição<select id="wet"><option value="0">Seco</option><option value="1">Molhado</option></select></label>
+<main id="menu" aria-label="Paddock Quick-grid">
+    <div class="paddock-shell">
+      <header class="paddock-header">
+        <a class="wordmark" href="#menu" aria-label="Quick-grid, início"><span class="brand-stripes" aria-hidden="true"><i></i><i></i><i></i></span>QUICK<span>GRID</span><sup>GT3</sup></a>
+        <div class="header-section"><span class="live-dot"></span> PADDOCK <span class="header-divider">/</span> <b>PHYSICS V3 · EXPERIMENTAL</b></div>
+        <div class="header-actions">
+
+          <output class="eyebrow" id="connection">Conectando…</output>
+        </div>
+      </header>
+      <div class="paddock-body">
+        <section class="race-editorial" aria-labelledby="hero-title">
+          <div class="race-hero">
+            <div class="hero-photo" aria-hidden="true"></div>
+            <div class="hero-lines" aria-hidden="true"></div>
+            <div class="hero-copy">
+              <div class="eyebrow"><span class="red-marker"></span> GT3 RACING EXPERIENCE</div>
+              <h1 id="hero-title">SEU PRÓXIMO<br><em>LIMITE.</em></h1>
+              <p>O asfalto não espera.<br>Interlagos. Encontre seu ritmo.</p>
+            </div>
+            <div class="hero-bottom"><span class="hero-category">GT3 <b>/</b> RACE READY</span><span class="hero-caption">ARTE CONCEITUAL <span aria-hidden="true">↗</span></span></div>
+            <span class="hero-index" aria-hidden="true">21 — 24</span>
+          </div>
+
+
+          <div class="editorial-footer"><span><i class="tiny-stripes"></i> PRECISÃO EM CADA CURVA.</span><span>WASD · PEDAIS E DIREÇÃO &nbsp; Q / E · MARCHAS</span></div>
+        </section>
+        <section class="race-setup">
+          <div class="setup-heading"><span class="eyebrow">PIT WALL / CONFIGURAÇÃO</span><span class="setup-number">GT3</span><h2>INTERLAGOS</h2><p>São Paulo, Brasil · Laboratório V3 sem ABS</p></div>
+          <label>Condição<select id="wet"><option value="0">Seco</option><option value="1">Molhado</option></select></label>
 <label>Transmissão<select id="manual"><option value="0">Automática</option><option value="1">Manual</option></select></label>
 <label>Voltas<select id="laps"><option>1</option><option>2</option></select></label>
-<div id="setup"><button id="solo" class="red">Laboratório solo →</button><button id="create">Multiplayer · Criar sala</button>
-<div class="row"><input id="code" maxlength="12" aria-label="Código da sala" placeholder="Código da sala"><button id="join">Entrar com código</button></div></div>
-<div id="lobby" hidden><p id="room"></p><button id="ready">Estou pronto</button><button class="red" id="start">Iniciar corrida</button><button id="cancel">Encerrar sala</button></div>
-<p class="warning">Uso automatizado · Nível B bloqueado<br>Sem recordes oficiais ou treinamento</p></section></main>
-<section id="race" hidden>
-<div class="timing"><strong id="position"></strong><div id="time"></div><div id="valid"></div></div>
-<div id="lights"></div>
-<div class="dash"><strong id="kmh">0</strong> km/h <em id="gear">1</em><progress id="rpm" max="9250"></progress><div id="engine"></div><div id="grip"></div></div>
-<nav><button id="pause">Pausar</button><button id="restart">Reiniciar</button><button id="mark">Marcar incidente</button><button id="save">Exportar sessão</button><button id="replay">Replay</button><button id="back">Voltar ao lobby</button><button id="leave">Encerrar</button></nav>
-</section>
-<footer><span>W A S D &nbsp; / &nbsp; PEDAL E DIREÇÃO &nbsp; · &nbsp; Q E &nbsp; / &nbsp; MARCHAS</span><output id="notice" role="status"></output></footer>
-<script type="module" src="/app.js"></script></body></html>
+<div id="setup"><button id="solo" class="start-race">Laboratório solo →</button><button class="quiet-button" id="create">Multiplayer · Criar sala</button>
+<div class="row"><input id="code" maxlength="12" aria-label="Código da sala" placeholder="Código da sala"><button class="quiet-button" id="join">Entrar com código</button></div></div>
+<div id="lobby" hidden><p id="room"></p><button class="quiet-button" id="ready">Estou pronto</button><button class="start-race" id="start">Iniciar corrida</button><button class="quiet-button" id="cancel">Encerrar sala</button></div>
+
+          <div class="session-brief">Nível B bloqueado · Uso automatizado<br>Sem recordes oficiais ou treinamento</div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <section id="race" hidden>
+    <canvas id="gameCanvas" aria-label="Pista de Interlagos"></canvas>
+    <div id="hud-top">
+    <div class="top-badge" id="top-pos">POS: 1º</div>
+    <div class="top-badge" id="top-lap">VOLTA: 1/3</div>
+    <div class="top-badge" id="top-time">00:00.00</div>
+  </div>
+
+  <div id="hud-leaderboard"><div class="leader-title">INTERLAGOS</div><div class="leader-gap" id="valid"></div><div id="order"></div></div>
+
+  <div id="hud-bottom-right">
+    <div class="dash-header"><span id="player-name">PILOTO</span><span id="wake-status">AR LIMPO</span></div>
+    <div class="dash-instruments">
+      <div class="gear-display"><span class="instrument-label">MARCHA</span><span class="gear-val" id="gear-val">1</span><span class="mode-tag" id="mode-tag">AUTO</span></div>
+      <div class="dash-speed"><div class="speed-display"><span id="speed-val">0</span><span>KM/H</span></div><div class="shift-text" id="shift-text">1000 RPM</div><div class="rpm-container"><div class="rpm-bar" id="rpm-bar"></div></div>
+
+      </div>
+    </div>
+    <div class="telemetry-row"><span id="tyre-status">SLIP —</span><span id="assist-status">TC · SEM ABS</span></div>
+  </div>
+
+
+    <div id="lights"></div>
+    <nav><button class="quiet-button" id="pause">Pausar</button><button class="quiet-button" id="restart">Reiniciar</button><button class="quiet-button" id="mark">Marcar incidente</button><button class="quiet-button" id="save">Exportar sessão</button><button class="quiet-button" id="replay">Replay</button><button class="quiet-button" id="back">Voltar ao lobby</button><button class="quiet-button" id="leave">Encerrar</button></nav>
+  </section>
+  <output id="notice" role="status"></output>
+  <script type="module" src="/app.js"></script>
+</body></html>

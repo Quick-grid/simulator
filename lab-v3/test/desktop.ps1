@@ -1,4 +1,4 @@
-param([string]$Ref,[string]$Out,[switch]$RecoverFocus,[switch]$OnlyV2)
+param([string]$Ref,[string]$Out,[switch]$Endurance)
 $ErrorActionPreference='Stop'
 New-Item -Type Directory -Path $Out -ErrorAction Stop | Out-Null
 Add-Type -TypeDefinition @"
@@ -20,8 +20,8 @@ public static class QGDesktop {
  }
 }
 "@
-$extra=if($OnlyV2){"--only-v2"}elseif($RecoverFocus){"--recover-focus"}else{"--full"}
-$trial=Start-Process -FilePath (Get-Command node).Source -WorkingDirectory $Ref -ArgumentList @("`"$PSScriptRoot\browser.mjs`"","`"$Out`"",$extra) -WindowStyle Hidden -PassThru -RedirectStandardOutput "$Out\run.log" -RedirectStandardError "$Out\errors.log"
+$runner=if($Endurance){'endurance.mjs'}else{'browser.mjs'}
+$trial=Start-Process -FilePath (Get-Command node).Source -WorkingDirectory $Ref -ArgumentList @("`"$PSScriptRoot\$runner`"","`"$Out`"") -WindowStyle Hidden -PassThru -RedirectStandardOutput "$Out\run.log" -RedirectStandardError "$Out\errors.log"
 while(!$trial.HasExited){
  $at=[DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
  $fg=(Get-Process -Id ([QGDesktop]::Foreground()) -ErrorAction SilentlyContinue).ProcessName

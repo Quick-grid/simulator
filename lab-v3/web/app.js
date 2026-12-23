@@ -120,6 +120,14 @@ function frame(t){
  text('wake-status',(state.config.wet?'CHUVA':'SECO')+' · '+rtt+' ms');
  text('mode-tag',state.config.manual?'MANUAL':'AUTO');
  text('valid',me.off?'Fora da pista':me.invalid||me.laps.at(-1)?.valid===false?'Volta inválida':'Pista livre');
+ const countdown=state.phase==='countdown';
+ $('race-start').hidden=!countdown;
+ $('lights').hidden=countdown;
+ if(countdown){
+  const pairs=$('race-start').querySelectorAll('.start-light-pair');
+  pairs.forEach((pair,i)=>pair.classList.toggle('lit',state.remaining<=3000-600*i));
+  text('race-start-status','GRID FORMADO. AGUARDE AS LUZES. '+Math.ceil(state.remaining/1000));
+ }
  text('lights',replay?'REPLAY':state.phase==='countdown'?String(Math.ceil(state.remaining/1000)):state.phase==='paused'?'PAUSA':me.done?'CHEGADA':state.phase==='finished'?'FIM':'');
  text('speed-val',String(Math.round(me.speed*3.6)));text('gear-val',me.gear<0?'R':String(me.gear||'N'));
  $('rpm-bar').style.transform='scaleX('+Math.min(1,me.rpm/9250)+')';text('shift-text',Math.round(me.rpm)+' rpm · '+Math.round(me.torque)+' N·m');

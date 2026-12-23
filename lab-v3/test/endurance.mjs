@@ -45,7 +45,7 @@ try{
  const code=(await a.textContent('#room')).split(' ')[1];
  await b.fill('#code',code);await b.click('#join');await b.click('#ready');
  await a.bringToFront();await a.click('#ready');await a.click('#start');
- await a.waitForFunction(()=>window.raceState?.phase==='countdown');
+ await a.waitForFunction(()=>window.raceState?.phase==='countdown'&&window.raceState.remaining<2000&&document.hasFocus());
  const start=await a.evaluate(()=>{window.__pacingProbe.start();return {at:Date.now(),focus:document.hasFocus(),visible:!document.hidden}});
  await a.waitForFunction(()=>window.raceState?.phase==='finished',null,{timeout:330000});
  const {raw,end}=await a.evaluate(()=>({raw:window.__pacingProbe.stop(),end:{at:Date.now(),focus:document.hasFocus(),visible:!document.hidden}}));
